@@ -10,6 +10,8 @@ public class Kategori
     [StringLength(80)]
     public string Ad { get; set; } = string.Empty;
 
+    // Cihaz kodunun başlangıç kısmı bu alandan gelir.
+    // Örnek: Yazıcı için YZC, Kasa için KSA.
     [Required]
     [StringLength(10)]
     public string KodOnEki { get; set; } = string.Empty;

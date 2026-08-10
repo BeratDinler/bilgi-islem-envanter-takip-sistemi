@@ -11,6 +11,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var app = builder.Build();
 
+// Uygulama başlarken veritabanını ve başlangıç verilerini hazırlar.
+// Bu sayede ilk çalıştırmada admin kullanıcısı ve temel kategoriler otomatik oluşur.
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();

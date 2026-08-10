@@ -9,6 +9,8 @@ public static class DbInitializer
 {
     public static void Initialize(AppDbContext context)
     {
+        // Uygulama açılırken bekleyen migration varsa veritabanına uygular.
+        // Böylece proje ilk kurulumda boş veritabanıyla hata vermeden hazırlanır.
         context.Database.Migrate();
 
         var admin = EnsureAdminUser(context);
@@ -20,15 +22,22 @@ public static class DbInitializer
         var admin = context.Kullanicilar.FirstOrDefault(k => k.KullaniciAdi == "admin");
         if (admin != null)
         {
+            admin.AdSoyad = "Sistem Yöneticisi";
+            admin.Rol = KullaniciRolu.Admin;
+            admin.AktifMi = true;
+            context.SaveChanges();
+
             return admin;
         }
 
+        // Şifreyi veritabanında açık şekilde tutmamak için ASP.NET Core'un
+        // PasswordHasher sınıfını kullanıyorum.
         var passwordHasher = new PasswordHasher<Kullanici>();
 
         admin = new Kullanici
         {
             KullaniciAdi = "admin",
-            AdSoyad = "Sistem Yoneticisi",
+            AdSoyad = "Sistem Yöneticisi",
             Rol = KullaniciRolu.Admin,
             AktifMi = true,
             OlusturulmaTarihi = DateTime.Now
@@ -44,26 +53,34 @@ public static class DbInitializer
 
     private static void EnsureDefaultCategories(AppDbContext context, int adminId)
     {
+        // Kod ön eki cihaz kodu üretirken kullanılacak sabit parçadır.
+        // Örnek: Yazıcı kategorisi için YZC-000001 gibi kodlar üretilecek.
         var defaultCategories = new[]
         {
-            new Kategori { Ad = "Kasa", KodOnEki = "KSA", Aciklama = "Masaustu bilgisayar kasalari" },
-            new Kategori { Ad = "Sunucu", KodOnEki = "SNC", Aciklama = "Sunucu donanimlari" },
-            new Kategori { Ad = "Yazici", KodOnEki = "YZC", Aciklama = "Dokuman ve etiket yazicilari" },
-            new Kategori { Ad = "Monitor", KodOnEki = "MNT", Aciklama = "Bilgisayar monitorleri" },
-            new Kategori { Ad = "Barkod Okuyucu", KodOnEki = "BRK", Aciklama = "Barkod okuyucu cihazlari" },
-            new Kategori { Ad = "Tarayici", KodOnEki = "TRY", Aciklama = "Evrak tarama cihazlari" },
-            new Kategori { Ad = "UPS", KodOnEki = "UPS", Aciklama = "Kesintisiz guc kaynaklari" },
-            new Kategori { Ad = "Switch", KodOnEki = "SWT", Aciklama = "Ag anahtarlama cihazlari" },
-            new Kategori { Ad = "RAM", KodOnEki = "RAM", Aciklama = "Bilgisayar bellek parcalari" },
+            new Kategori { Ad = "Kasa", KodOnEki = "KSA", Aciklama = "Masaüstü bilgisayar kasaları" },
+            new Kategori { Ad = "Sunucu", KodOnEki = "SNC", Aciklama = "Sunucu donanımları" },
+            new Kategori { Ad = "Yazıcı", KodOnEki = "YZC", Aciklama = "Doküman ve etiket yazıcıları" },
+            new Kategori { Ad = "Monitör", KodOnEki = "MNT", Aciklama = "Bilgisayar monitörleri" },
+            new Kategori { Ad = "Barkod Okuyucu", KodOnEki = "BRK", Aciklama = "Barkod okuyucu cihazları" },
+            new Kategori { Ad = "Tarayıcı", KodOnEki = "TRY", Aciklama = "Evrak tarama cihazları" },
+            new Kategori { Ad = "UPS", KodOnEki = "UPS", Aciklama = "Kesintisiz güç kaynakları" },
+            new Kategori { Ad = "Switch", KodOnEki = "SWT", Aciklama = "Ağ anahtarlama cihazları" },
+            new Kategori { Ad = "RAM", KodOnEki = "RAM", Aciklama = "Bilgisayar bellek parçaları" },
             new Kategori { Ad = "Disk", KodOnEki = "DSK", Aciklama = "SSD ve HDD depolama birimleri" },
-            new Kategori { Ad = "Ekran Karti", KodOnEki = "GPU", Aciklama = "Harici ekran kartlari" }
+            new Kategori { Ad = "Ekran Kartı", KodOnEki = "GPU", Aciklama = "Harici ekran kartları" }
         };
 
         foreach (var category in defaultCategories)
         {
-            var exists = context.Kategoriler.Any(k => k.Ad == category.Ad || k.KodOnEki == category.KodOnEki);
-            if (exists)
+            var existingCategory = context.Kategoriler.FirstOrDefault(k => k.KodOnEki == category.KodOnEki);
+            if (existingCategory != null)
             {
+                // Daha önce Türkçe karaktersiz eklenen kayıtlar varsa,
+                // uygulama açıldığında görünen kategori adlarını güncel tutar.
+                existingCategory.Ad = category.Ad;
+                existingCategory.Aciklama = category.Aciklama;
+                existingCategory.AktifMi = true;
+                existingCategory.OlusturanKullaniciId ??= adminId;
                 continue;
             }
 

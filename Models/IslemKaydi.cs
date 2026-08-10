@@ -7,10 +7,13 @@ public class IslemKaydi
 {
     public int Id { get; set; }
 
+    // İşlem kaydı mutlaka bir cihaza bağlı olmalı.
     public int CihazId { get; set; }
 
     public Cihaz Cihaz { get; set; } = null!;
 
+    // İşlemi yapan kişi, cihazı ekleyen kişiyle aynı olmak zorunda değildir.
+    // Başkasının cihazında işlem yapma kısmı ileride izin/onay sistemiyle kontrol edilecek.
     public int IslemYapanKullaniciId { get; set; }
 
     public Kullanici IslemYapanKullanici { get; set; } = null!;

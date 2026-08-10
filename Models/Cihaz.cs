@@ -7,6 +7,8 @@ public class Cihaz
 {
     public int Id { get; set; }
 
+    // Kullanıcının elle yazdığı rastgele bir alan olmayacak.
+    // Kod, kategori ön eki ve sıra numarasıyla sistem tarafından üretilecek.
     [Required]
     [StringLength(30)]
     public string CihazKodu { get; set; } = string.Empty;
@@ -28,6 +30,7 @@ public class Cihaz
 
     public bool GarantiVarMi { get; set; }
 
+    // Garanti yoksa bu alan boş kalır; garanti varsa tarih zorunlu hale gelir.
     [DataType(DataType.Date)]
     public DateTime? GarantiBitisTarihi { get; set; }
 
@@ -41,6 +44,8 @@ public class Cihaz
 
     public Kullanici EkleyenKullanici { get; set; } = null!;
 
+    // Bir parça başka bir ana cihaza bağlıysa burada tutulur.
+    // Örnek: RAM ya da Disk bir Kasa cihazının alt cihazı olabilir.
     public int? UstCihazId { get; set; }
 
     public Cihaz? UstCihaz { get; set; }

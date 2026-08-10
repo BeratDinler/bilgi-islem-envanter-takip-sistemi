@@ -9,6 +9,7 @@ public class AppDbContext : DbContext
     {
     }
 
+    // DbSet alanları Entity Framework'e hangi sınıfların tabloya dönüşeceğini söyler.
     public DbSet<Cihaz> Cihazlar { get; set; }
 
     public DbSet<Kategori> Kategoriler { get; set; }
@@ -23,23 +24,29 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Kullanici>(entity =>
         {
+            // Aynı kullanıcı adıyla iki hesap açılmasını engelliyorum.
             entity.HasIndex(k => k.KullaniciAdi).IsUnique();
             entity.Property(k => k.Rol).HasConversion<string>().HasMaxLength(20);
         });
 
         modelBuilder.Entity<Kategori>(entity =>
         {
+            // Kategori adı ve kod ön eki benzersiz olmalı.
+            // Aksi halde cihaz kodu üretirken aynı ön ek karışıklık çıkarabilir.
             entity.HasIndex(k => k.Ad).IsUnique();
             entity.HasIndex(k => k.KodOnEki).IsUnique();
         });
 
         modelBuilder.Entity<Cihaz>(entity =>
         {
+            // Cihaz kodu gerçek hayatta etikete basılacağı için tekil olmalı.
             entity.HasIndex(c => c.CihazKodu).IsUnique();
             entity.Property(c => c.Durum).HasConversion<string>().HasMaxLength(20);
 
             entity.ToTable(table =>
             {
+                // Garanti yoksa tarih tutulmamalı, garanti varsa tarih boş bırakılmamalı.
+                // Bu kuralı sadece formda değil veritabanında da garanti altına alıyorum.
                 table.HasCheckConstraint(
                     "CK_Cihazlar_GarantiBilgisi",
                     "([GarantiVarMi] = CAST(1 AS bit) AND [GarantiBitisTarihi] IS NOT NULL) OR ([GarantiVarMi] = CAST(0 AS bit) AND [GarantiBitisTarihi] IS NULL)");
@@ -65,6 +72,8 @@ public class AppDbContext : DbContext
         {
             entity.Property(i => i.IslemTipi).HasConversion<string>().HasMaxLength(30);
 
+            // İşlem kayıtları silinince cihazın ya da kullanıcının yanlışlıkla silinmesini istemiyorum.
+            // Bu yüzden ilişkilerde silme davranışını Restrict olarak belirledim.
             entity.HasOne(i => i.Cihaz)
                 .WithMany(c => c.IslemKayitlari)
                 .HasForeignKey(i => i.CihazId)

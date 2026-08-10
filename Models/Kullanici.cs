@@ -11,6 +11,7 @@ public class Kullanici
     [StringLength(50)]
     public string KullaniciAdi { get; set; } = string.Empty;
 
+    // Şifreyi açık metin olarak tutmuyorum; girişte hash karşılaştırması yapılacak.
     [Required]
     [StringLength(200)]
     public string SifreHash { get; set; } = string.Empty;
@@ -25,6 +26,7 @@ public class Kullanici
 
     public DateTime OlusturulmaTarihi { get; set; } = DateTime.Now;
 
+    // Bu koleksiyonlar kullanıcının sisteme eklediği cihazları ve yaptığı işlemleri takip etmek için var.
     public ICollection<Cihaz> EkledigiCihazlar { get; set; } = new List<Cihaz>();
 
     public ICollection<IslemKaydi> IslemKayitlari { get; set; } = new List<IslemKaydi>();
