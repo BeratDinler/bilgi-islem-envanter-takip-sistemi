@@ -29,7 +29,7 @@ public class CihazCreateViewModel : IValidatableObject
     [Display(Name = "Durum")]
     public CihazDurumu Durum { get; set; } = CihazDurumu.Aktif;
 
-    [Display(Name = "Garanti Var")]
+    [Display(Name = "Garanti var mı?")]
     public bool GarantiVarMi { get; set; }
 
     [DataType(DataType.Date)]
