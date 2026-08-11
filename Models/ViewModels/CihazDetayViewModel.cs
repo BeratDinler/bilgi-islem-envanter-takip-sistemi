@@ -1,3 +1,5 @@
+using BilgiIslemEnvanterV2.Models.Enums;
+
 namespace BilgiIslemEnvanterV2.Models.ViewModels;
 
 public class CihazDetayViewModel
@@ -56,9 +58,20 @@ public class TeknikOzellikDegerViewModel
 
     public string? YardimciMetin { get; set; }
 
+    public TeknikOzellikAlanTipi AlanTipi { get; set; } = TeknikOzellikAlanTipi.Metin;
+
+    public string? Birim { get; set; }
+
     public string? Deger { get; set; }
 
     public bool ZorunluMu { get; set; }
+
+    public List<TeknikOzellikSecenekViewModel> Secenekler { get; set; } = new();
+}
+
+public class TeknikOzellikSecenekViewModel
+{
+    public string Deger { get; set; } = string.Empty;
 }
 
 public class IslemKaydiOzetViewModel

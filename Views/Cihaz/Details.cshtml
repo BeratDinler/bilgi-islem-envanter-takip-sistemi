@@ -17,6 +17,11 @@
     <div class="alert alert-success">@basariMesaji</div>
 }
 
+@if (TempData["HataMesaji"] is string hataMesaji)
+{
+    <div class="alert alert-danger">@hataMesaji</div>
+}
+
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card border-0 shadow-sm mb-3">
@@ -138,12 +143,82 @@
                             <div class="mb-3">
                                 <label class="form-label" for="teknikOzellik_@ozellik.TanimId">@ozellik.AlanAdi</label>
                                 <input type="hidden" name="TeknikOzellikler[@i].TanimId" value="@ozellik.TanimId" />
-                                <input id="teknikOzellik_@ozellik.TanimId"
-                                       name="TeknikOzellikler[@i].Deger"
-                                       value="@ozellik.Deger"
-                                       class="form-control"
-                                       maxlength="300"
-                                       placeholder="@ozellik.YardimciMetin" />
+
+                                @if (ozellik.AlanTipi == TeknikOzellikAlanTipi.Secim)
+                                {
+                                    <select id="teknikOzellik_@ozellik.TanimId"
+                                            name="TeknikOzellikler[@i].Deger"
+                                            class="form-select">
+                                        <option value="">Seçiniz</option>
+                                        @foreach (var secenek in ozellik.Secenekler)
+                                        {
+                                            if (ozellik.Deger == secenek.Deger)
+                                            {
+                                                <option value="@secenek.Deger" selected>@secenek.Deger</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@secenek.Deger">@secenek.Deger</option>
+                                            }
+                                        }
+                                    </select>
+                                }
+                                else if (ozellik.AlanTipi == TeknikOzellikAlanTipi.Sayi)
+                                {
+                                    <div class="input-group">
+                                        <input id="teknikOzellik_@ozellik.TanimId"
+                                               name="TeknikOzellikler[@i].Deger"
+                                               value="@ozellik.Deger"
+                                               class="form-control"
+                                               type="number"
+                                               min="0"
+                                               step="0.01"
+                                               placeholder="@ozellik.YardimciMetin" />
+                                        @if (!string.IsNullOrWhiteSpace(ozellik.Birim))
+                                        {
+                                            <span class="input-group-text">@ozellik.Birim</span>
+                                        }
+                                    </div>
+                                }
+                                else if (ozellik.AlanTipi == TeknikOzellikAlanTipi.EvetHayir)
+                                {
+                                    <select id="teknikOzellik_@ozellik.TanimId"
+                                            name="TeknikOzellikler[@i].Deger"
+                                            class="form-select">
+                                        <option value="">Seçiniz</option>
+                                        @if (ozellik.Deger == "Evet")
+                                        {
+                                            <option value="Evet" selected>Evet</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Evet">Evet</option>
+                                        }
+
+                                        @if (ozellik.Deger == "Hayır")
+                                        {
+                                            <option value="Hayır" selected>Hayır</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Hayır">Hayır</option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    <input id="teknikOzellik_@ozellik.TanimId"
+                                           name="TeknikOzellikler[@i].Deger"
+                                           value="@ozellik.Deger"
+                                           class="form-control"
+                                           maxlength="300"
+                                           placeholder="@ozellik.YardimciMetin" />
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(ozellik.YardimciMetin) && ozellik.AlanTipi != TeknikOzellikAlanTipi.Metin)
+                                {
+                                    <div class="form-text">@ozellik.YardimciMetin</div>
+                                }
                             </div>
                         }
 

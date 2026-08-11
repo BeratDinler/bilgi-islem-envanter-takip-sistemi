@@ -101,79 +101,79 @@ public static class DbInitializer
         // Böylece yazıcıda toner tipi, kasada işlemci gibi anlamlı alanlar gösterilebilir.
         AddTechnicalFields(context, "KSA", new[]
         {
-            ("İşlemci", "Örn: Intel Core i5-12400", 1),
-            ("RAM Kapasitesi", "Örn: 16 GB DDR4", 2),
-            ("Depolama", "Örn: 512 GB NVMe SSD", 3),
-            ("Ekran Kartı", "Örn: Dahili / NVIDIA GT 1030", 4),
-            ("İşletim Sistemi", "Örn: Windows 11 Pro", 5)
+            TechnicalField.Metin("İşlemci", "Örn: Intel Core i5-12400", 1),
+            TechnicalField.Sayi("RAM Kapasitesi", "Örn: 16", 2, "GB"),
+            TechnicalField.Metin("Depolama", "Örn: 512 GB NVMe SSD", 3),
+            TechnicalField.Metin("Ekran Kartı", "Örn: Dahili / NVIDIA GT 1030", 4),
+            TechnicalField.Metin("İşletim Sistemi", "Örn: Windows 11 Pro", 5)
         });
 
         AddTechnicalFields(context, "SNC", new[]
         {
-            ("İşlemci", "Örn: Intel Xeon Silver", 1),
-            ("RAM Kapasitesi", "Örn: 64 GB ECC", 2),
-            ("Depolama", "Örn: 4x 1 TB SSD RAID 10", 3),
-            ("Ağ Kartı", "Örn: 2x 1 Gbps", 4),
-            ("İşletim Sistemi", "Örn: Windows Server 2022", 5)
+            TechnicalField.Metin("İşlemci", "Örn: Intel Xeon Silver", 1),
+            TechnicalField.Sayi("RAM Kapasitesi", "Örn: 64", 2, "GB"),
+            TechnicalField.Metin("Depolama", "Örn: 4x 1 TB SSD RAID 10", 3),
+            TechnicalField.Metin("Ağ Kartı", "Örn: 2x 1 Gbps", 4),
+            TechnicalField.Metin("İşletim Sistemi", "Örn: Windows Server 2022", 5)
         });
 
         AddTechnicalFields(context, "YZC", new[]
         {
-            ("Baskı Türü", "Örn: Lazer / Mürekkep püskürtmeli", 1),
-            ("Bağlantı Tipi", "Örn: USB / Ethernet / Wi-Fi", 2),
-            ("Toner veya Kartuş Tipi", "Örn: HP 85A", 3)
+            TechnicalField.Secim("Baskı Türü", "Baskı teknolojisini seçiniz", 1, "Lazer", "Mürekkep Püskürtmeli", "Termal", "Nokta Vuruşlu"),
+            TechnicalField.Secim("Bağlantı Tipi", "Bağlantı türünü seçiniz", 2, "USB", "Ethernet", "Wi-Fi", "USB + Ethernet"),
+            TechnicalField.Metin("Toner veya Kartuş Tipi", "Örn: HP 85A", 3)
         });
 
         AddTechnicalFields(context, "MNT", new[]
         {
-            ("Ekran Boyutu", "Örn: 24 inç", 1),
-            ("Çözünürlük", "Örn: 1920x1080", 2),
-            ("Bağlantı Tipi", "Örn: HDMI / DisplayPort / VGA", 3)
+            TechnicalField.Sayi("Ekran Boyutu", "Örn: 24", 1, "inç"),
+            TechnicalField.Secim("Çözünürlük", "Ekran çözünürlüğünü seçiniz", 2, "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160"),
+            TechnicalField.Secim("Bağlantı Tipi", "Bağlantı türünü seçiniz", 3, "HDMI", "DisplayPort", "VGA", "DVI")
         });
 
         AddTechnicalFields(context, "BRK", new[]
         {
-            ("Okuma Türü", "Örn: 1D / 2D", 1),
-            ("Bağlantı Tipi", "Örn: USB / Bluetooth", 2)
+            TechnicalField.Secim("Okuma Türü", "Barkod okuma türünü seçiniz", 1, "1D", "2D", "1D/2D"),
+            TechnicalField.Secim("Bağlantı Tipi", "Bağlantı türünü seçiniz", 2, "USB", "Bluetooth", "Kablosuz")
         });
 
         AddTechnicalFields(context, "TRY", new[]
         {
-            ("Tarama Çözünürlüğü", "Örn: 600 DPI", 1),
-            ("Bağlantı Tipi", "Örn: USB / Ethernet", 2)
+            TechnicalField.Sayi("Tarama Çözünürlüğü", "Örn: 600", 1, "DPI"),
+            TechnicalField.Secim("Bağlantı Tipi", "Bağlantı türünü seçiniz", 2, "USB", "Ethernet", "Wi-Fi")
         });
 
         AddTechnicalFields(context, "UPS", new[]
         {
-            ("Güç Kapasitesi", "Örn: 1000 VA", 1),
-            ("Akü Durumu", "Örn: Sağlam / Değişmeli", 2)
+            TechnicalField.Sayi("Güç Kapasitesi", "Örn: 1000", 1, "VA"),
+            TechnicalField.Secim("Akü Durumu", "Akü durumunu seçiniz", 2, "Sağlam", "Zayıf", "Değişmeli")
         });
 
         AddTechnicalFields(context, "SWT", new[]
         {
-            ("Port Sayısı", "Örn: 24 port", 1),
-            ("Port Hızı", "Örn: 1 Gbps", 2),
-            ("Yönetilebilir Mi", "Örn: Evet / Hayır", 3)
+            TechnicalField.Sayi("Port Sayısı", "Örn: 24", 1, "port"),
+            TechnicalField.Secim("Port Hızı", "Port hızını seçiniz", 2, "100 Mbps", "1 Gbps", "10 Gbps"),
+            TechnicalField.EvetHayir("Yönetilebilir Mi", "Switch yönetilebilir mi?", 3)
         });
 
         AddTechnicalFields(context, "RAM", new[]
         {
-            ("Kapasite", "Örn: 8 GB", 1),
-            ("Bellek Tipi", "Örn: DDR4", 2),
-            ("Frekans", "Örn: 3200 MHz", 3)
+            TechnicalField.Sayi("Kapasite", "Örn: 8", 1, "GB"),
+            TechnicalField.Secim("Bellek Tipi", "Bellek tipini seçiniz", 2, "DDR3", "DDR4", "DDR5"),
+            TechnicalField.Sayi("Frekans", "Örn: 3200", 3, "MHz")
         });
 
         AddTechnicalFields(context, "DSK", new[]
         {
-            ("Kapasite", "Örn: 512 GB", 1),
-            ("Disk Türü", "Örn: SSD / HDD / NVMe", 2),
-            ("Bağlantı Tipi", "Örn: SATA / M.2", 3)
+            TechnicalField.Sayi("Kapasite", "Örn: 512", 1, "GB"),
+            TechnicalField.Secim("Disk Türü", "Disk türünü seçiniz", 2, "SSD", "HDD", "NVMe"),
+            TechnicalField.Secim("Bağlantı Tipi", "Bağlantı türünü seçiniz", 3, "SATA", "M.2", "SAS", "USB")
         });
 
         AddTechnicalFields(context, "GPU", new[]
         {
-            ("Bellek Kapasitesi", "Örn: 4 GB", 1),
-            ("Çıkış Portları", "Örn: HDMI, DisplayPort", 2)
+            TechnicalField.Sayi("Bellek Kapasitesi", "Örn: 4", 1, "GB"),
+            TechnicalField.Metin("Çıkış Portları", "Örn: HDMI, DisplayPort", 2)
         });
 
         context.SaveChanges();
@@ -182,7 +182,7 @@ public static class DbInitializer
     private static void AddTechnicalFields(
         AppDbContext context,
         string kategoriKodOnEki,
-        IEnumerable<(string AlanAdi, string YardimciMetin, int SiraNo)> fields)
+        IEnumerable<TechnicalField> fields)
     {
         var kategori = context.Kategoriler.FirstOrDefault(k => k.KodOnEki == kategoriKodOnEki);
         if (kategori == null)
@@ -198,19 +198,99 @@ public static class DbInitializer
             if (existingField != null)
             {
                 existingField.YardimciMetin = field.YardimciMetin;
+                existingField.AlanTipi = field.AlanTipi;
+                existingField.Birim = field.Birim;
                 existingField.SiraNo = field.SiraNo;
                 existingField.AktifMi = true;
+                SyncTechnicalFieldOptions(context, existingField, field.Secenekler);
                 continue;
             }
 
-            context.KategoriTeknikOzellikTanimlari.Add(new KategoriTeknikOzellikTanimi
+            var newField = new KategoriTeknikOzellikTanimi
             {
                 KategoriId = kategori.Id,
                 AlanAdi = field.AlanAdi,
                 YardimciMetin = field.YardimciMetin,
+                AlanTipi = field.AlanTipi,
+                Birim = field.Birim,
                 SiraNo = field.SiraNo,
                 AktifMi = true
+            };
+
+            foreach (var option in field.Secenekler.Select((value, index) => new { value, index }))
+            {
+                newField.Secenekler.Add(new KategoriTeknikOzellikSecenegi
+                {
+                    Deger = option.value,
+                    SiraNo = option.index + 1,
+                    AktifMi = true
+                });
+            }
+
+            context.KategoriTeknikOzellikTanimlari.Add(newField);
+        }
+    }
+
+    private static void SyncTechnicalFieldOptions(
+        AppDbContext context,
+        KategoriTeknikOzellikTanimi field,
+        IReadOnlyList<string> options)
+    {
+        var existingOptions = context.KategoriTeknikOzellikSecenekleri
+            .Where(s => s.KategoriTeknikOzellikTanimiId == field.Id)
+            .ToList();
+
+        foreach (var existingOption in existingOptions)
+        {
+            existingOption.AktifMi = false;
+        }
+
+        foreach (var option in options.Select((value, index) => new { value, index }))
+        {
+            var existingOption = existingOptions.FirstOrDefault(s => s.Deger == option.value);
+            if (existingOption != null)
+            {
+                existingOption.SiraNo = option.index + 1;
+                existingOption.AktifMi = true;
+                continue;
+            }
+
+            context.KategoriTeknikOzellikSecenekleri.Add(new KategoriTeknikOzellikSecenegi
+            {
+                KategoriTeknikOzellikTanimiId = field.Id,
+                Deger = option.value,
+                SiraNo = option.index + 1,
+                AktifMi = true
             });
+        }
+    }
+
+    private sealed record TechnicalField(
+        string AlanAdi,
+        string YardimciMetin,
+        int SiraNo,
+        TeknikOzellikAlanTipi AlanTipi,
+        string? Birim,
+        IReadOnlyList<string> Secenekler)
+    {
+        public static TechnicalField Metin(string alanAdi, string yardimciMetin, int siraNo)
+        {
+            return new TechnicalField(alanAdi, yardimciMetin, siraNo, TeknikOzellikAlanTipi.Metin, null, Array.Empty<string>());
+        }
+
+        public static TechnicalField Sayi(string alanAdi, string yardimciMetin, int siraNo, string birim)
+        {
+            return new TechnicalField(alanAdi, yardimciMetin, siraNo, TeknikOzellikAlanTipi.Sayi, birim, Array.Empty<string>());
+        }
+
+        public static TechnicalField Secim(string alanAdi, string yardimciMetin, int siraNo, params string[] secenekler)
+        {
+            return new TechnicalField(alanAdi, yardimciMetin, siraNo, TeknikOzellikAlanTipi.Secim, null, secenekler);
+        }
+
+        public static TechnicalField EvetHayir(string alanAdi, string yardimciMetin, int siraNo)
+        {
+            return new TechnicalField(alanAdi, yardimciMetin, siraNo, TeknikOzellikAlanTipi.EvetHayir, null, Array.Empty<string>());
         }
     }
 }

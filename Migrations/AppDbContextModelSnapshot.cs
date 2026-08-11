@@ -214,6 +214,36 @@ namespace BilgiIslemEnvanterV2.Migrations
                     b.ToTable("Kategoriler");
                 });
 
+            modelBuilder.Entity("BilgiIslemEnvanterV2.Models.KategoriTeknikOzellikSecenegi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AktifMi")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Deger")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("KategoriTeknikOzellikTanimiId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SiraNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KategoriTeknikOzellikTanimiId", "Deger")
+                        .IsUnique();
+
+                    b.ToTable("KategoriTeknikOzellikSecenekleri");
+                });
+
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.KategoriTeknikOzellikTanimi", b =>
                 {
                     b.Property<int>("Id")
@@ -229,6 +259,15 @@ namespace BilgiIslemEnvanterV2.Migrations
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("AlanTipi")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Birim")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<int>("KategoriId")
                         .HasColumnType("int");
@@ -366,6 +405,17 @@ namespace BilgiIslemEnvanterV2.Migrations
                     b.Navigation("OlusturanKullanici");
                 });
 
+            modelBuilder.Entity("BilgiIslemEnvanterV2.Models.KategoriTeknikOzellikSecenegi", b =>
+                {
+                    b.HasOne("BilgiIslemEnvanterV2.Models.KategoriTeknikOzellikTanimi", "KategoriTeknikOzellikTanimi")
+                        .WithMany("Secenekler")
+                        .HasForeignKey("KategoriTeknikOzellikTanimiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("KategoriTeknikOzellikTanimi");
+                });
+
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.KategoriTeknikOzellikTanimi", b =>
                 {
                     b.HasOne("BilgiIslemEnvanterV2.Models.Kategori", "Kategori")
@@ -396,6 +446,8 @@ namespace BilgiIslemEnvanterV2.Migrations
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.KategoriTeknikOzellikTanimi", b =>
                 {
                     b.Navigation("Degerler");
+
+                    b.Navigation("Secenekler");
                 });
 
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.Kullanici", b =>

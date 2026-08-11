@@ -22,6 +22,8 @@ public class AppDbContext : DbContext
 
     public DbSet<CihazTeknikOzellikDegeri> CihazTeknikOzellikDegerleri { get; set; }
 
+    public DbSet<KategoriTeknikOzellikSecenegi> KategoriTeknikOzellikSecenekleri { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -94,6 +96,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<KategoriTeknikOzellikTanimi>(entity =>
         {
             entity.HasIndex(t => new { t.KategoriId, t.AlanAdi }).IsUnique();
+            entity.Property(t => t.AlanTipi).HasConversion<string>().HasMaxLength(20);
 
             entity.HasOne(t => t.Kategori)
                 .WithMany(k => k.TeknikOzellikTanimlari)
@@ -113,6 +116,16 @@ public class AppDbContext : DbContext
             entity.HasOne(d => d.KategoriTeknikOzellikTanimi)
                 .WithMany(t => t.Degerler)
                 .HasForeignKey(d => d.KategoriTeknikOzellikTanimiId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<KategoriTeknikOzellikSecenegi>(entity =>
+        {
+            entity.HasIndex(s => new { s.KategoriTeknikOzellikTanimiId, s.Deger }).IsUnique();
+
+            entity.HasOne(s => s.KategoriTeknikOzellikTanimi)
+                .WithMany(t => t.Secenekler)
+                .HasForeignKey(s => s.KategoriTeknikOzellikTanimiId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

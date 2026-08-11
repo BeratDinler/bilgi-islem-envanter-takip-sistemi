@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using BilgiIslemEnvanterV2.Data;
 using BilgiIslemEnvanterV2.Models;
@@ -213,10 +214,27 @@ public class CihazController : Controller
         }
 
         var tanimlar = await _context.KategoriTeknikOzellikTanimlari
-            .AsNoTracking()
+            .Include(t => t.Secenekler)
             .Where(t => t.KategoriId == cihaz.KategoriId && t.AktifMi)
             .OrderBy(t => t.SiraNo)
             .ToListAsync();
+
+        var dogrulanmisDegerler = new Dictionary<int, string?>();
+        foreach (var tanim in tanimlar)
+        {
+            var gelenDeger = model.TeknikOzellikler
+                .FirstOrDefault(t => t.TanimId == tanim.Id)
+                ?.Deger;
+
+            var dogrulamaSonucu = TeknikOzellikDegeriniDogrula(tanim, gelenDeger);
+            if (!dogrulamaSonucu.Gecerli)
+            {
+                TempData["HataMesaji"] = dogrulamaSonucu.HataMesaji;
+                return RedirectToAction(nameof(Details), new { id = cihaz.Id });
+            }
+
+            dogrulanmisDegerler[tanim.Id] = dogrulamaSonucu.Deger;
+        }
 
         var tanimIdleri = tanimlar.Select(t => t.Id).ToList();
         var mevcutDegerler = await _context.CihazTeknikOzellikDegerleri
@@ -225,11 +243,7 @@ public class CihazController : Controller
 
         foreach (var tanim in tanimlar)
         {
-            var gelenDeger = model.TeknikOzellikler
-                .FirstOrDefault(t => t.TanimId == tanim.Id)
-                ?.Deger;
-
-            var temizDeger = BosIseNull(gelenDeger);
+            var temizDeger = dogrulanmisDegerler[tanim.Id];
             mevcutDegerler.TryGetValue(tanim.Id, out var mevcutDeger);
 
             if (temizDeger == null)
@@ -315,6 +329,7 @@ public class CihazController : Controller
     {
         var tanimlar = await _context.KategoriTeknikOzellikTanimlari
             .AsNoTracking()
+            .Include(t => t.Secenekler)
             .Where(t => t.KategoriId == kategoriId && t.AktifMi)
             .OrderBy(t => t.SiraNo)
             .ThenBy(t => t.AlanAdi)
@@ -332,10 +347,88 @@ public class CihazController : Controller
                 TanimId = t.Id,
                 AlanAdi = t.AlanAdi,
                 YardimciMetin = t.YardimciMetin,
+                AlanTipi = t.AlanTipi,
+                Birim = t.Birim,
                 Deger = degerler.TryGetValue(t.Id, out var deger) ? deger : null,
-                ZorunluMu = t.ZorunluMu
+                ZorunluMu = t.ZorunluMu,
+                Secenekler = t.Secenekler
+                    .Where(s => s.AktifMi)
+                    .OrderBy(s => s.SiraNo)
+                    .Select(s => new TeknikOzellikSecenekViewModel { Deger = s.Deger })
+                    .ToList()
             })
             .ToList();
+    }
+
+    private static TeknikOzellikDogrulamaSonucu TeknikOzellikDegeriniDogrula(
+        KategoriTeknikOzellikTanimi tanim,
+        string? gelenDeger)
+    {
+        var temizDeger = BosIseNull(gelenDeger);
+        if (temizDeger == null)
+        {
+            return TeknikOzellikDogrulamaSonucu.Basarili(null);
+        }
+
+        return tanim.AlanTipi switch
+        {
+            TeknikOzellikAlanTipi.Metin => TeknikOzellikDogrulamaSonucu.Basarili(temizDeger),
+            TeknikOzellikAlanTipi.Sayi => SayiDegeriniDogrula(tanim, temizDeger),
+            TeknikOzellikAlanTipi.Secim => SecimDegeriniDogrula(tanim, temizDeger),
+            TeknikOzellikAlanTipi.EvetHayir => EvetHayirDegeriniDogrula(tanim, temizDeger),
+            _ => TeknikOzellikDogrulamaSonucu.Hatali($"{tanim.AlanAdi} için geçersiz alan tipi tanımlanmış.")
+        };
+    }
+
+    private static TeknikOzellikDogrulamaSonucu SayiDegeriniDogrula(
+        KategoriTeknikOzellikTanimi tanim,
+        string temizDeger)
+    {
+        var normalizeDeger = temizDeger.Replace(',', '.');
+        if (!decimal.TryParse(normalizeDeger, NumberStyles.Number, CultureInfo.InvariantCulture, out var sayi))
+        {
+            return TeknikOzellikDogrulamaSonucu.Hatali($"{tanim.AlanAdi} sayısal bir değer olmalıdır.");
+        }
+
+        if (sayi < 0)
+        {
+            return TeknikOzellikDogrulamaSonucu.Hatali($"{tanim.AlanAdi} negatif olamaz.");
+        }
+
+        return TeknikOzellikDogrulamaSonucu.Basarili(sayi.ToString("0.##", CultureInfo.InvariantCulture));
+    }
+
+    private static TeknikOzellikDogrulamaSonucu SecimDegeriniDogrula(
+        KategoriTeknikOzellikTanimi tanim,
+        string temizDeger)
+    {
+        var secenek = tanim.Secenekler
+            .Where(s => s.AktifMi)
+            .FirstOrDefault(s => string.Equals(s.Deger, temizDeger, StringComparison.OrdinalIgnoreCase));
+
+        if (secenek == null)
+        {
+            return TeknikOzellikDogrulamaSonucu.Hatali($"{tanim.AlanAdi} için listede olmayan bir değer seçilemez.");
+        }
+
+        return TeknikOzellikDogrulamaSonucu.Basarili(secenek.Deger);
+    }
+
+    private static TeknikOzellikDogrulamaSonucu EvetHayirDegeriniDogrula(
+        KategoriTeknikOzellikTanimi tanim,
+        string temizDeger)
+    {
+        if (string.Equals(temizDeger, "Evet", StringComparison.OrdinalIgnoreCase))
+        {
+            return TeknikOzellikDogrulamaSonucu.Basarili("Evet");
+        }
+
+        if (string.Equals(temizDeger, "Hayır", StringComparison.OrdinalIgnoreCase))
+        {
+            return TeknikOzellikDogrulamaSonucu.Basarili("Hayır");
+        }
+
+        return TeknikOzellikDogrulamaSonucu.Hatali($"{tanim.AlanAdi} için sadece Evet veya Hayır seçilebilir.");
     }
 
     private async Task CihazIliskiKurallariniDogrulaAsync(CihazCreateViewModel model)
@@ -424,5 +517,18 @@ public class CihazController : Controller
             IslemTipi.Kontrol => "Kontrol",
             _ => islemTipi.ToString()
         };
+    }
+
+    private sealed record TeknikOzellikDogrulamaSonucu(bool Gecerli, string? Deger, string? HataMesaji)
+    {
+        public static TeknikOzellikDogrulamaSonucu Basarili(string? deger)
+        {
+            return new TeknikOzellikDogrulamaSonucu(true, deger, null);
+        }
+
+        public static TeknikOzellikDogrulamaSonucu Hatali(string hataMesaji)
+        {
+            return new TeknikOzellikDogrulamaSonucu(false, null, hataMesaji);
+        }
     }
 }
