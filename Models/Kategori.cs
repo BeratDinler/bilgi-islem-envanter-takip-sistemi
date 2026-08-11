@@ -34,4 +34,6 @@ public class Kategori
     public Kullanici? OlusturanKullanici { get; set; }
 
     public ICollection<Cihaz> Cihazlar { get; set; } = new List<Cihaz>();
+
+    public ICollection<KategoriTeknikOzellikTanimi> TeknikOzellikTanimlari { get; set; } = new List<KategoriTeknikOzellikTanimi>();
 }

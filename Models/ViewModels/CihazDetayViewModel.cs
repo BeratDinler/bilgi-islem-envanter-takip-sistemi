@@ -1,0 +1,75 @@
+namespace BilgiIslemEnvanterV2.Models.ViewModels;
+
+public class CihazDetayViewModel
+{
+    public int Id { get; set; }
+
+    public string CihazKodu { get; set; } = string.Empty;
+
+    public string CihazAdi { get; set; } = string.Empty;
+
+    public string KategoriAdi { get; set; } = string.Empty;
+
+    public string Durum { get; set; } = string.Empty;
+
+    public string? Marka { get; set; }
+
+    public string? ModelAdi { get; set; }
+
+    public string? SeriNo { get; set; }
+
+    public bool GarantiVarMi { get; set; }
+
+    public DateTime? GarantiBitisTarihi { get; set; }
+
+    public DateTime OlusturulmaTarihi { get; set; }
+
+    public string EkleyenKullaniciAdi { get; set; } = string.Empty;
+
+    public int? UstCihazId { get; set; }
+
+    public string? UstCihazBilgisi { get; set; }
+
+    public List<CihazAltParcaViewModel> AltCihazlar { get; set; } = new();
+
+    public List<TeknikOzellikDegerViewModel> TeknikOzellikler { get; set; } = new();
+
+    public List<IslemKaydiOzetViewModel> IslemKayitlari { get; set; } = new();
+}
+
+public class CihazAltParcaViewModel
+{
+    public int Id { get; set; }
+
+    public string CihazKodu { get; set; } = string.Empty;
+
+    public string CihazAdi { get; set; } = string.Empty;
+
+    public string KategoriAdi { get; set; } = string.Empty;
+}
+
+public class TeknikOzellikDegerViewModel
+{
+    public int TanimId { get; set; }
+
+    public string AlanAdi { get; set; } = string.Empty;
+
+    public string? YardimciMetin { get; set; }
+
+    public string? Deger { get; set; }
+
+    public bool ZorunluMu { get; set; }
+}
+
+public class IslemKaydiOzetViewModel
+{
+    public string IslemTipi { get; set; } = string.Empty;
+
+    public string Aciklama { get; set; } = string.Empty;
+
+    public string? Sonuc { get; set; }
+
+    public string IslemYapanKullaniciAdi { get; set; } = string.Empty;
+
+    public DateTime IslemTarihi { get; set; }
+}

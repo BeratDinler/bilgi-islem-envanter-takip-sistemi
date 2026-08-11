@@ -50,13 +50,14 @@
                     <th>Garanti</th>
                     <th>Üst Cihaz</th>
                     <th>Ekleyen</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
                 @if (!Model.Cihazlar.Any())
                 {
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">Kayıt bulunamadı.</td>
+                        <td colspan="8" class="text-center text-muted py-4">Kayıt bulunamadı.</td>
                     </tr>
                 }
                 else
@@ -82,6 +83,9 @@
                             </td>
                             <td>@(cihaz.UstCihazAdi ?? "-")</td>
                             <td>@cihaz.EkleyenKullaniciAdi</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@cihaz.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                            </td>
                         </tr>
                     }
                 }

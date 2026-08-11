@@ -72,6 +72,73 @@ public class CihazController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> Details(int id)
+    {
+        var cihaz = await _context.Cihazlar
+            .AsNoTracking()
+            .Include(c => c.Kategori)
+            .Include(c => c.EkleyenKullanici)
+            .Include(c => c.UstCihaz)
+                .ThenInclude(c => c!.Kategori)
+            .Include(c => c.AltCihazlar)
+                .ThenInclude(c => c.Kategori)
+            .Include(c => c.IslemKayitlari)
+                .ThenInclude(i => i.IslemYapanKullanici)
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (cihaz == null)
+        {
+            return NotFound();
+        }
+
+        var teknikOzellikler = await TeknikOzellikleriHazirlaAsync(cihaz.Id, cihaz.KategoriId);
+
+        var model = new CihazDetayViewModel
+        {
+            Id = cihaz.Id,
+            CihazKodu = cihaz.CihazKodu,
+            CihazAdi = cihaz.CihazAdi,
+            KategoriAdi = cihaz.Kategori.Ad,
+            Durum = DurumEtiketi(cihaz.Durum),
+            Marka = cihaz.Marka,
+            ModelAdi = cihaz.ModelAdi,
+            SeriNo = cihaz.SeriNo,
+            GarantiVarMi = cihaz.GarantiVarMi,
+            GarantiBitisTarihi = cihaz.GarantiBitisTarihi,
+            OlusturulmaTarihi = cihaz.OlusturulmaTarihi,
+            EkleyenKullaniciAdi = cihaz.EkleyenKullanici.AdSoyad,
+            UstCihazId = cihaz.UstCihazId,
+            UstCihazBilgisi = cihaz.UstCihaz != null
+                ? $"{cihaz.UstCihaz.CihazKodu} - {cihaz.UstCihaz.CihazAdi} ({cihaz.UstCihaz.Kategori.Ad})"
+                : null,
+            TeknikOzellikler = teknikOzellikler,
+            AltCihazlar = cihaz.AltCihazlar
+                .OrderBy(c => c.CihazKodu)
+                .Select(c => new CihazAltParcaViewModel
+                {
+                    Id = c.Id,
+                    CihazKodu = c.CihazKodu,
+                    CihazAdi = c.CihazAdi,
+                    KategoriAdi = c.Kategori.Ad
+                })
+                .ToList(),
+            IslemKayitlari = cihaz.IslemKayitlari
+                .OrderByDescending(i => i.IslemTarihi)
+                .Select(i => new IslemKaydiOzetViewModel
+                {
+                    IslemTipi = IslemTipiEtiketi(i.IslemTipi),
+                    Aciklama = i.Aciklama,
+                    Sonuc = i.Sonuc,
+                    IslemYapanKullaniciAdi = i.IslemYapanKullanici.AdSoyad,
+                    IslemTarihi = i.IslemTarihi
+                })
+                .ToList()
+        };
+
+        return View(model);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Create()
     {
         var model = new CihazCreateViewModel();
@@ -129,7 +196,72 @@ public class CihazController : Controller
         }
 
         TempData["BasariMesaji"] = $"{cihaz.CihazKodu} kodlu cihaz envantere eklendi.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Details), new { id = cihaz.Id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> TeknikOzellikKaydet(TeknikOzellikKaydetViewModel model)
+    {
+        var cihaz = await _context.Cihazlar
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == model.CihazId);
+
+        if (cihaz == null)
+        {
+            return NotFound();
+        }
+
+        var tanimlar = await _context.KategoriTeknikOzellikTanimlari
+            .AsNoTracking()
+            .Where(t => t.KategoriId == cihaz.KategoriId && t.AktifMi)
+            .OrderBy(t => t.SiraNo)
+            .ToListAsync();
+
+        var tanimIdleri = tanimlar.Select(t => t.Id).ToList();
+        var mevcutDegerler = await _context.CihazTeknikOzellikDegerleri
+            .Where(d => d.CihazId == cihaz.Id && tanimIdleri.Contains(d.KategoriTeknikOzellikTanimiId))
+            .ToDictionaryAsync(d => d.KategoriTeknikOzellikTanimiId);
+
+        foreach (var tanim in tanimlar)
+        {
+            var gelenDeger = model.TeknikOzellikler
+                .FirstOrDefault(t => t.TanimId == tanim.Id)
+                ?.Deger;
+
+            var temizDeger = BosIseNull(gelenDeger);
+            mevcutDegerler.TryGetValue(tanim.Id, out var mevcutDeger);
+
+            if (temizDeger == null)
+            {
+                if (mevcutDeger != null)
+                {
+                    _context.CihazTeknikOzellikDegerleri.Remove(mevcutDeger);
+                }
+
+                continue;
+            }
+
+            if (mevcutDeger != null)
+            {
+                mevcutDeger.Deger = temizDeger;
+                mevcutDeger.GuncellenmeTarihi = DateTime.Now;
+                continue;
+            }
+
+            _context.CihazTeknikOzellikDegerleri.Add(new CihazTeknikOzellikDegeri
+            {
+                CihazId = cihaz.Id,
+                KategoriTeknikOzellikTanimiId = tanim.Id,
+                Deger = temizDeger,
+                GuncellenmeTarihi = DateTime.Now
+            });
+        }
+
+        await _context.SaveChangesAsync();
+        TempData["BasariMesaji"] = "Teknik özellikler güncellendi.";
+
+        return RedirectToAction(nameof(Details), new { id = cihaz.Id });
     }
 
     private async Task SecimListeleriniDoldurAsync(CihazCreateViewModel model)
@@ -177,6 +309,33 @@ public class CihazController : Controller
                 UstCihazaBaglanabilirMi = k.UstCihazaBaglanabilirMi
             })
             .ToListAsync();
+    }
+
+    private async Task<List<TeknikOzellikDegerViewModel>> TeknikOzellikleriHazirlaAsync(int cihazId, int kategoriId)
+    {
+        var tanimlar = await _context.KategoriTeknikOzellikTanimlari
+            .AsNoTracking()
+            .Where(t => t.KategoriId == kategoriId && t.AktifMi)
+            .OrderBy(t => t.SiraNo)
+            .ThenBy(t => t.AlanAdi)
+            .ToListAsync();
+
+        var tanimIdleri = tanimlar.Select(t => t.Id).ToList();
+        var degerler = await _context.CihazTeknikOzellikDegerleri
+            .AsNoTracking()
+            .Where(d => d.CihazId == cihazId && tanimIdleri.Contains(d.KategoriTeknikOzellikTanimiId))
+            .ToDictionaryAsync(d => d.KategoriTeknikOzellikTanimiId, d => d.Deger);
+
+        return tanimlar
+            .Select(t => new TeknikOzellikDegerViewModel
+            {
+                TanimId = t.Id,
+                AlanAdi = t.AlanAdi,
+                YardimciMetin = t.YardimciMetin,
+                Deger = degerler.TryGetValue(t.Id, out var deger) ? deger : null,
+                ZorunluMu = t.ZorunluMu
+            })
+            .ToList();
     }
 
     private async Task CihazIliskiKurallariniDogrulaAsync(CihazCreateViewModel model)
@@ -251,6 +410,19 @@ public class CihazController : Controller
             CihazDurumu.Arizali => "Arızalı",
             CihazDurumu.Hurda => "Hurda",
             _ => durum.ToString()
+        };
+    }
+
+    private static string IslemTipiEtiketi(IslemTipi islemTipi)
+    {
+        return islemTipi switch
+        {
+            IslemTipi.Ariza => "Arıza",
+            IslemTipi.Bakim => "Bakım",
+            IslemTipi.ParcaDegisimi => "Parça Değişimi",
+            IslemTipi.YazilimKurulumu => "Yazılım Kurulumu",
+            IslemTipi.Kontrol => "Kontrol",
+            _ => islemTipi.ToString()
         };
     }
 }

@@ -1,0 +1,188 @@
+@model CihazDetayViewModel
+
+@{
+    ViewData["Title"] = "Cihaz Detayı";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">@Model.CihazKodu</h1>
+        <div class="text-muted small">@Model.CihazAdi</div>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+</div>
+
+@if (TempData["BasariMesaji"] is string basariMesaji)
+{
+    <div class="alert alert-success">@basariMesaji</div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Genel Bilgiler</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Cihaz Kodu</dt>
+                    <dd class="col-sm-8">@Model.CihazKodu</dd>
+
+                    <dt class="col-sm-4">Cihaz Adı</dt>
+                    <dd class="col-sm-8">@Model.CihazAdi</dd>
+
+                    <dt class="col-sm-4">Kategori</dt>
+                    <dd class="col-sm-8">@Model.KategoriAdi</dd>
+
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8"><span class="badge bg-secondary">@Model.Durum</span></dd>
+
+                    <dt class="col-sm-4">Marka</dt>
+                    <dd class="col-sm-8">@(Model.Marka ?? "-")</dd>
+
+                    <dt class="col-sm-4">Model</dt>
+                    <dd class="col-sm-8">@(Model.ModelAdi ?? "-")</dd>
+
+                    <dt class="col-sm-4">Seri No</dt>
+                    <dd class="col-sm-8">@(Model.SeriNo ?? "-")</dd>
+
+                    <dt class="col-sm-4">Garanti</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.GarantiVarMi)
+                        {
+                            <span>@Model.GarantiBitisTarihi?.ToString("dd.MM.yyyy")</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Yok</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Ekleyen</dt>
+                    <dd class="col-sm-8">@Model.EkleyenKullaniciAdi</dd>
+
+                    <dt class="col-sm-4">Kayıt Tarihi</dt>
+                    <dd class="col-sm-8">@Model.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Cihaz İlişkisi</div>
+            <div class="card-body">
+                <dl class="row mb-3">
+                    <dt class="col-sm-4">Üst Cihaz</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.UstCihazId.HasValue)
+                        {
+                            <a asp-action="Details" asp-route-id="@Model.UstCihazId">@Model.UstCihazBilgisi</a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Bağımsız cihaz</span>
+                        }
+                    </dd>
+                </dl>
+
+                @if (!Model.AltCihazlar.Any())
+                {
+                    <div class="text-muted small">Bağlı alt cihaz bulunmuyor.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Cihaz Kodu</th>
+                                    <th>Cihaz Adı</th>
+                                    <th>Kategori</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var altCihaz in Model.AltCihazlar)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@altCihaz.CihazKodu</td>
+                                        <td>@altCihaz.CihazAdi</td>
+                                        <td>@altCihaz.KategoriAdi</td>
+                                        <td class="text-end">
+                                            <a asp-action="Details" asp-route-id="@altCihaz.Id" class="btn btn-sm btn-outline-primary">Aç</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Teknik Özellikler</div>
+            <div class="card-body">
+                @if (!Model.TeknikOzellikler.Any())
+                {
+                    <div class="text-muted small">Bu kategori için teknik özellik tanımı bulunmuyor.</div>
+                }
+                else
+                {
+                    <form asp-action="TeknikOzellikKaydet" method="post">
+                        <input type="hidden" name="CihazId" value="@Model.Id" />
+
+                        @for (var i = 0; i < Model.TeknikOzellikler.Count; i++)
+                        {
+                            var ozellik = Model.TeknikOzellikler[i];
+
+                            <div class="mb-3">
+                                <label class="form-label" for="teknikOzellik_@ozellik.TanimId">@ozellik.AlanAdi</label>
+                                <input type="hidden" name="TeknikOzellikler[@i].TanimId" value="@ozellik.TanimId" />
+                                <input id="teknikOzellik_@ozellik.TanimId"
+                                       name="TeknikOzellikler[@i].Deger"
+                                       value="@ozellik.Deger"
+                                       class="form-control"
+                                       maxlength="300"
+                                       placeholder="@ozellik.YardimciMetin" />
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">Teknik Özellikleri Kaydet</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">İşlem Geçmişi</div>
+            <div class="card-body">
+                @if (!Model.IslemKayitlari.Any())
+                {
+                    <div class="text-muted small">İşlem kaydı bulunmuyor.</div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var islem in Model.IslemKayitlari)
+                        {
+                            <div class="list-group-item px-0">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-semibold">@islem.IslemTipi</span>
+                                    <span class="text-muted small">@islem.IslemTarihi.ToString("dd.MM.yyyy HH:mm")</span>
+                                </div>
+                                <div>@islem.Aciklama</div>
+                                @if (!string.IsNullOrWhiteSpace(islem.Sonuc))
+                                {
+                                    <div class="text-muted small">@islem.Sonuc</div>
+                                }
+                                <div class="text-muted small">@islem.IslemYapanKullaniciAdi</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

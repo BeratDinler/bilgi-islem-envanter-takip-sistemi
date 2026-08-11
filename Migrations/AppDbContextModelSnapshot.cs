@@ -92,6 +92,37 @@ namespace BilgiIslemEnvanterV2.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BilgiIslemEnvanterV2.Models.CihazTeknikOzellikDegeri", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CihazId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Deger")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("GuncellenmeTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("KategoriTeknikOzellikTanimiId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KategoriTeknikOzellikTanimiId");
+
+                    b.HasIndex("CihazId", "KategoriTeknikOzellikTanimiId")
+                        .IsUnique();
+
+                    b.ToTable("CihazTeknikOzellikDegerleri");
+                });
+
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.IslemKaydi", b =>
                 {
                     b.Property<int>("Id")
@@ -183,6 +214,43 @@ namespace BilgiIslemEnvanterV2.Migrations
                     b.ToTable("Kategoriler");
                 });
 
+            modelBuilder.Entity("BilgiIslemEnvanterV2.Models.KategoriTeknikOzellikTanimi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AktifMi")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("AlanAdi")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("KategoriId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SiraNo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("YardimciMetin")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<bool>("ZorunluMu")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KategoriId", "AlanAdi")
+                        .IsUnique();
+
+                    b.ToTable("KategoriTeknikOzellikTanimlari");
+                });
+
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.Kullanici", b =>
                 {
                     b.Property<int>("Id")
@@ -251,6 +319,25 @@ namespace BilgiIslemEnvanterV2.Migrations
                     b.Navigation("UstCihaz");
                 });
 
+            modelBuilder.Entity("BilgiIslemEnvanterV2.Models.CihazTeknikOzellikDegeri", b =>
+                {
+                    b.HasOne("BilgiIslemEnvanterV2.Models.Cihaz", "Cihaz")
+                        .WithMany("TeknikOzellikDegerleri")
+                        .HasForeignKey("CihazId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BilgiIslemEnvanterV2.Models.KategoriTeknikOzellikTanimi", "KategoriTeknikOzellikTanimi")
+                        .WithMany("Degerler")
+                        .HasForeignKey("KategoriTeknikOzellikTanimiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Cihaz");
+
+                    b.Navigation("KategoriTeknikOzellikTanimi");
+                });
+
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.IslemKaydi", b =>
                 {
                     b.HasOne("BilgiIslemEnvanterV2.Models.Cihaz", "Cihaz")
@@ -279,16 +366,36 @@ namespace BilgiIslemEnvanterV2.Migrations
                     b.Navigation("OlusturanKullanici");
                 });
 
+            modelBuilder.Entity("BilgiIslemEnvanterV2.Models.KategoriTeknikOzellikTanimi", b =>
+                {
+                    b.HasOne("BilgiIslemEnvanterV2.Models.Kategori", "Kategori")
+                        .WithMany("TeknikOzellikTanimlari")
+                        .HasForeignKey("KategoriId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Kategori");
+                });
+
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.Cihaz", b =>
                 {
                     b.Navigation("AltCihazlar");
 
                     b.Navigation("IslemKayitlari");
+
+                    b.Navigation("TeknikOzellikDegerleri");
                 });
 
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.Kategori", b =>
                 {
                     b.Navigation("Cihazlar");
+
+                    b.Navigation("TeknikOzellikTanimlari");
+                });
+
+            modelBuilder.Entity("BilgiIslemEnvanterV2.Models.KategoriTeknikOzellikTanimi", b =>
+                {
+                    b.Navigation("Degerler");
                 });
 
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.Kullanici", b =>

@@ -18,6 +18,10 @@ public class AppDbContext : DbContext
 
     public DbSet<IslemKaydi> IslemKayitlari { get; set; }
 
+    public DbSet<KategoriTeknikOzellikTanimi> KategoriTeknikOzellikTanimlari { get; set; }
+
+    public DbSet<CihazTeknikOzellikDegeri> CihazTeknikOzellikDegerleri { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -84,6 +88,31 @@ public class AppDbContext : DbContext
             entity.HasOne(i => i.IslemYapanKullanici)
                 .WithMany(k => k.IslemKayitlari)
                 .HasForeignKey(i => i.IslemYapanKullaniciId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<KategoriTeknikOzellikTanimi>(entity =>
+        {
+            entity.HasIndex(t => new { t.KategoriId, t.AlanAdi }).IsUnique();
+
+            entity.HasOne(t => t.Kategori)
+                .WithMany(k => k.TeknikOzellikTanimlari)
+                .HasForeignKey(t => t.KategoriId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<CihazTeknikOzellikDegeri>(entity =>
+        {
+            entity.HasIndex(d => new { d.CihazId, d.KategoriTeknikOzellikTanimiId }).IsUnique();
+
+            entity.HasOne(d => d.Cihaz)
+                .WithMany(c => c.TeknikOzellikDegerleri)
+                .HasForeignKey(d => d.CihazId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(d => d.KategoriTeknikOzellikTanimi)
+                .WithMany(t => t.Degerler)
+                .HasForeignKey(d => d.KategoriTeknikOzellikTanimiId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

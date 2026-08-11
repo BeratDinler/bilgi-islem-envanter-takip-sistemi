@@ -15,6 +15,7 @@ public static class DbInitializer
 
         var admin = EnsureAdminUser(context);
         EnsureDefaultCategories(context, admin.Id);
+        EnsureDefaultTechnicalFeatureDefinitions(context);
     }
 
     private static Kullanici EnsureAdminUser(AppDbContext context)
@@ -92,5 +93,124 @@ public static class DbInitializer
         }
 
         context.SaveChanges();
+    }
+
+    private static void EnsureDefaultTechnicalFeatureDefinitions(AppDbContext context)
+    {
+        // Teknik özellik alanlarını cihaza değil kategoriye bağlı tanımlıyorum.
+        // Böylece yazıcıda toner tipi, kasada işlemci gibi anlamlı alanlar gösterilebilir.
+        AddTechnicalFields(context, "KSA", new[]
+        {
+            ("İşlemci", "Örn: Intel Core i5-12400", 1),
+            ("RAM Kapasitesi", "Örn: 16 GB DDR4", 2),
+            ("Depolama", "Örn: 512 GB NVMe SSD", 3),
+            ("Ekran Kartı", "Örn: Dahili / NVIDIA GT 1030", 4),
+            ("İşletim Sistemi", "Örn: Windows 11 Pro", 5)
+        });
+
+        AddTechnicalFields(context, "SNC", new[]
+        {
+            ("İşlemci", "Örn: Intel Xeon Silver", 1),
+            ("RAM Kapasitesi", "Örn: 64 GB ECC", 2),
+            ("Depolama", "Örn: 4x 1 TB SSD RAID 10", 3),
+            ("Ağ Kartı", "Örn: 2x 1 Gbps", 4),
+            ("İşletim Sistemi", "Örn: Windows Server 2022", 5)
+        });
+
+        AddTechnicalFields(context, "YZC", new[]
+        {
+            ("Baskı Türü", "Örn: Lazer / Mürekkep püskürtmeli", 1),
+            ("Bağlantı Tipi", "Örn: USB / Ethernet / Wi-Fi", 2),
+            ("Toner veya Kartuş Tipi", "Örn: HP 85A", 3)
+        });
+
+        AddTechnicalFields(context, "MNT", new[]
+        {
+            ("Ekran Boyutu", "Örn: 24 inç", 1),
+            ("Çözünürlük", "Örn: 1920x1080", 2),
+            ("Bağlantı Tipi", "Örn: HDMI / DisplayPort / VGA", 3)
+        });
+
+        AddTechnicalFields(context, "BRK", new[]
+        {
+            ("Okuma Türü", "Örn: 1D / 2D", 1),
+            ("Bağlantı Tipi", "Örn: USB / Bluetooth", 2)
+        });
+
+        AddTechnicalFields(context, "TRY", new[]
+        {
+            ("Tarama Çözünürlüğü", "Örn: 600 DPI", 1),
+            ("Bağlantı Tipi", "Örn: USB / Ethernet", 2)
+        });
+
+        AddTechnicalFields(context, "UPS", new[]
+        {
+            ("Güç Kapasitesi", "Örn: 1000 VA", 1),
+            ("Akü Durumu", "Örn: Sağlam / Değişmeli", 2)
+        });
+
+        AddTechnicalFields(context, "SWT", new[]
+        {
+            ("Port Sayısı", "Örn: 24 port", 1),
+            ("Port Hızı", "Örn: 1 Gbps", 2),
+            ("Yönetilebilir Mi", "Örn: Evet / Hayır", 3)
+        });
+
+        AddTechnicalFields(context, "RAM", new[]
+        {
+            ("Kapasite", "Örn: 8 GB", 1),
+            ("Bellek Tipi", "Örn: DDR4", 2),
+            ("Frekans", "Örn: 3200 MHz", 3)
+        });
+
+        AddTechnicalFields(context, "DSK", new[]
+        {
+            ("Kapasite", "Örn: 512 GB", 1),
+            ("Disk Türü", "Örn: SSD / HDD / NVMe", 2),
+            ("Bağlantı Tipi", "Örn: SATA / M.2", 3)
+        });
+
+        AddTechnicalFields(context, "GPU", new[]
+        {
+            ("Bellek Kapasitesi", "Örn: 4 GB", 1),
+            ("Çıkış Portları", "Örn: HDMI, DisplayPort", 2)
+        });
+
+        context.SaveChanges();
+    }
+
+    private static void AddTechnicalFields(
+        AppDbContext context,
+        string kategoriKodOnEki,
+        IEnumerable<(string AlanAdi, string YardimciMetin, int SiraNo)> fields)
+    {
+        var kategori = context.Kategoriler.FirstOrDefault(k => k.KodOnEki == kategoriKodOnEki);
+        if (kategori == null)
+        {
+            return;
+        }
+
+        foreach (var field in fields)
+        {
+            var existingField = context.KategoriTeknikOzellikTanimlari
+                .FirstOrDefault(t => t.KategoriId == kategori.Id && t.AlanAdi == field.AlanAdi);
+
+            if (existingField != null)
+            {
+                existingField.YardimciMetin = field.YardimciMetin;
+                existingField.SiraNo = field.SiraNo;
+                existingField.AktifMi = true;
+                continue;
+            }
+
+            context.KategoriTeknikOzellikTanimlari.Add(new KategoriTeknikOzellikTanimi
+            {
+                KategoriId = kategori.Id,
+                AlanAdi = field.AlanAdi,
+                YardimciMetin = field.YardimciMetin,
+                SiraNo = field.SiraNo,
+                AktifMi = true
+            });
+        }
     }
 }
