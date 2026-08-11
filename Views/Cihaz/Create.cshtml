@@ -60,10 +60,13 @@
 
             <div class="col-md-6">
                 <label asp-for="UstCihazId" class="form-label"></label>
-                <input type="search" id="ustCihazArama" class="form-control mb-2" placeholder="Ana cihaz kodu veya adı ara" autocomplete="off" />
-                <select asp-for="UstCihazId" asp-items="Model.UstCihazSecenekleri" class="form-select">
-                    <option value="">Bağımsız cihaz</option>
-                </select>
+                <input asp-for="UstCihazId" type="hidden" />
+                <div class="input-group mb-2">
+                    <input type="search" id="ustCihazArama" class="form-control" placeholder="Ana cihaz kodu veya adı ara" autocomplete="off" />
+                    <button type="button" id="ustCihazTemizle" class="btn btn-outline-secondary">Temizle</button>
+                </div>
+                <div id="ustCihazSeciliBilgi" class="form-text"></div>
+                <div id="ustCihazSonuclari" class="list-group autocomplete-results d-none"></div>
                 <div id="ustCihazDurumMesaji" class="form-text"></div>
                 <span asp-validation-for="UstCihazId" class="text-danger small"></span>
             </div>
@@ -100,12 +103,17 @@
             const kategoriSecimi = document.getElementById("KategoriId");
             const kategoriDurumMesaji = document.getElementById("kategoriDurumMesaji");
             const cihazKoduBilgi = document.getElementById("cihazKoduBilgi");
+            const ustCihazId = document.getElementById("UstCihazId");
             const ustCihazArama = document.getElementById("ustCihazArama");
-            const ustCihazSecimi = document.getElementById("UstCihazId");
+            const ustCihazTemizle = document.getElementById("ustCihazTemizle");
+            const ustCihazSeciliBilgi = document.getElementById("ustCihazSeciliBilgi");
+            const ustCihazSonuclari = document.getElementById("ustCihazSonuclari");
             const ustCihazDurumMesaji = document.getElementById("ustCihazDurumMesaji");
             const kategoriKurallari = @Html.Raw(JsonSerializer.Serialize(Model.KategoriIliskiKurallari));
+            const ustCihazAramaAdresi = "@Url.Action("UstCihazAra", "Cihaz")";
             let ustCihazTemelMesaji = "";
             let ustCihazTemelMesajTipi = "muted";
+            let ustCihazAramaZamanlayici;
 
             function garantiAlaniniGuncelle() {
                 const garantiVar = garantiSecimi.checked;
@@ -116,9 +124,6 @@
                     garantiTarihi.value = "";
                 }
             }
-
-            garantiSecimi.addEventListener("change", garantiAlaniniGuncelle);
-            garantiAlaniniGuncelle();
 
             function aramaMetniHazirla(metin) {
                 return (metin ?? "")
@@ -177,8 +182,70 @@
                 return eslesenSayisi;
             }
 
-            function ustCihazSayisiGetir() {
-                return Array.from(ustCihazSecimi.options).filter((option) => option.value !== "").length;
+            function ustCihazSonuclariniGizle() {
+                ustCihazSonuclari.innerHTML = "";
+                ustCihazSonuclari.classList.add("d-none");
+            }
+
+            function ustCihazSeciminiTemizle() {
+                ustCihazId.value = "";
+                ustCihazArama.value = "";
+                ustCihazSeciliBilgi.textContent = "Ana cihaz seçilmedi.";
+                ustCihazSonuclariniGizle();
+            }
+
+            function ustCihazAlaniniAyarla(aktif) {
+                ustCihazArama.disabled = !aktif;
+                ustCihazTemizle.disabled = !aktif;
+
+                if (!aktif) {
+                    ustCihazSeciminiTemizle();
+                }
+            }
+
+            function ustCihazSonuclariniGoster(sonuclar) {
+                ustCihazSonuclari.innerHTML = "";
+
+                if (sonuclar.length === 0) {
+                    ustCihazSonuclari.innerHTML = '<div class="list-group-item text-muted small">Eşleşen ana cihaz bulunamadı.</div>';
+                    ustCihazSonuclari.classList.remove("d-none");
+                    return;
+                }
+
+                sonuclar.forEach((sonuc) => {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "list-group-item list-group-item-action";
+                    button.textContent = sonuc.text;
+                    button.addEventListener("click", () => {
+                        ustCihazId.value = sonuc.id;
+                        ustCihazArama.value = sonuc.text;
+                        ustCihazSeciliBilgi.textContent = `Seçilen ana cihaz: ${sonuc.text}`;
+                        ustCihazSonuclariniGizle();
+                    });
+
+                    ustCihazSonuclari.appendChild(button);
+                });
+
+                ustCihazSonuclari.classList.remove("d-none");
+            }
+
+            async function ustCihazAra() {
+                const arama = ustCihazArama.value.trim();
+                ustCihazId.value = "";
+
+                if (arama.length < 2) {
+                    ustCihazSonuclariniGizle();
+                    mesajYaz(ustCihazDurumMesaji, ustCihazTemelMesaji, ustCihazTemelMesajTipi);
+                    return;
+                }
+
+                mesajYaz(ustCihazDurumMesaji, "Ana cihazlar aranıyor...");
+                const adres = `${ustCihazAramaAdresi}?arama=${encodeURIComponent(arama)}`;
+                const yanit = await fetch(adres);
+                const sonuclar = await yanit.json();
+                ustCihazSonuclariniGoster(sonuclar);
+                mesajYaz(ustCihazDurumMesaji, ustCihazTemelMesaji, ustCihazTemelMesajTipi);
             }
 
             function kategoriVeUstCihazDurumunuGuncelle(aramaSonucuYok = false) {
@@ -187,7 +254,6 @@
                 const kategoriSecildi = kategoriId > 0 && kural;
                 const ustCihazaBaglanabilir = Boolean(kural?.UstCihazaBaglanabilirMi);
                 const anaCihazOlabilir = Boolean(kural?.AnaCihazOlabilirMi);
-                const ustCihazSayisi = ustCihazSayisiGetir();
 
                 cihazKoduBilgisiniGuncelle(kategoriSecildi ? kural : null);
 
@@ -203,38 +269,23 @@
                     mesajYaz(kategoriDurumMesaji, "Bu kategori bağımsız cihaz olarak takip edilir.");
                 }
 
-                ustCihazArama.value = "";
-                secenekleriFiltrele(ustCihazSecimi, "");
-
                 if (!kategoriSecildi || !ustCihazaBaglanabilir) {
-                    ustCihazSecimi.value = "";
-                    ustCihazSecimi.disabled = true;
-                    ustCihazArama.disabled = true;
                     ustCihazTemelMesaji = kategoriSecildi
                         ? "Bu kategori için ana cihaz seçimi yapılmaz."
                         : "Kategori seçilince bu alan netleşir.";
                     ustCihazTemelMesajTipi = "muted";
+                    ustCihazAlaniniAyarla(false);
                     mesajYaz(ustCihazDurumMesaji, ustCihazTemelMesaji, ustCihazTemelMesajTipi);
                     return;
                 }
 
-                if (ustCihazSayisi === 0) {
-                    ustCihazSecimi.value = "";
-                    ustCihazSecimi.disabled = true;
-                    ustCihazArama.disabled = true;
-                    ustCihazTemelMesaji = "Ana cihaz kaydı bulunmuyor.";
-                    ustCihazTemelMesajTipi = "warning";
-                    mesajYaz(ustCihazDurumMesaji, ustCihazTemelMesaji, ustCihazTemelMesajTipi);
-                    return;
-                }
-
-                ustCihazSecimi.disabled = false;
-                ustCihazArama.disabled = false;
-                ustCihazTemelMesaji = "Ana cihaz seçimi isteğe bağlıdır.";
+                ustCihazTemelMesaji = "Ana cihaz kodu veya adı yazarak arayın. En fazla 20 sonuç gösterilir.";
                 ustCihazTemelMesajTipi = "muted";
+                ustCihazAlaniniAyarla(true);
                 mesajYaz(ustCihazDurumMesaji, ustCihazTemelMesaji, ustCihazTemelMesajTipi);
             }
 
+            garantiSecimi.addEventListener("change", garantiAlaniniGuncelle);
             kategoriArama.addEventListener("input", () => {
                 const eslesenSayisi = secenekleriFiltrele(kategoriSecimi, kategoriArama.value);
                 const aramaYapildi = kategoriArama.value.trim() !== "";
@@ -248,21 +299,16 @@
             });
 
             ustCihazArama.addEventListener("input", () => {
-                if (ustCihazArama.disabled) {
-                    return;
-                }
+                clearTimeout(ustCihazAramaZamanlayici);
+                ustCihazAramaZamanlayici = setTimeout(ustCihazAra, 250);
+            });
 
-                const eslesenSayisi = secenekleriFiltrele(ustCihazSecimi, ustCihazArama.value);
-                const aramaYapildi = ustCihazArama.value.trim() !== "";
-
-                if (aramaYapildi && eslesenSayisi === 0) {
-                    mesajYaz(ustCihazDurumMesaji, "Eşleşen ana cihaz bulunamadı.", "danger");
-                    return;
-                }
-
+            ustCihazTemizle.addEventListener("click", () => {
+                ustCihazSeciminiTemizle();
                 mesajYaz(ustCihazDurumMesaji, ustCihazTemelMesaji, ustCihazTemelMesajTipi);
             });
 
+            garantiAlaniniGuncelle();
             kategoriVeUstCihazDurumunuGuncelle();
         })();
     </script>

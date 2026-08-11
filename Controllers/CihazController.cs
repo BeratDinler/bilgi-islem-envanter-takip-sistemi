@@ -24,8 +24,15 @@ public class CihazController : Controller
         _cihazKodService = cihazKodService;
     }
 
-    public async Task<IActionResult> Index(string? aramaMetni, int? kategoriId)
+    public async Task<IActionResult> Index(string? aramaMetni, int? kategoriId, CihazDurumu? durum)
     {
+        var durumSayilari = await _context.Cihazlar
+            .AsNoTracking()
+            .GroupBy(c => c.Durum)
+            .ToDictionaryAsync(g => g.Key, g => g.Count());
+
+        var toplamCihazSayisi = durumSayilari.Values.Sum();
+
         var sorgu = _context.Cihazlar
             .AsNoTracking()
             .Include(c => c.Kategori)
@@ -47,11 +54,25 @@ public class CihazController : Controller
             sorgu = sorgu.Where(c => c.KategoriId == kategoriId.Value);
         }
 
+        if (durum.HasValue)
+        {
+            sorgu = sorgu.Where(c => c.Durum == durum.Value);
+        }
+
+        var kullaniciId = OturumKullaniciIdGetir();
+        var adminMi = AdminMi();
+
         var model = new CihazIndexViewModel
         {
             AramaMetni = aramaMetni,
             KategoriId = kategoriId,
+            Durum = durum,
+            ToplamCihazSayisi = toplamCihazSayisi,
+            AktifCihazSayisi = DurumSayisiniGetir(durumSayilari, CihazDurumu.Aktif),
+            ArizaliCihazSayisi = DurumSayisiniGetir(durumSayilari, CihazDurumu.Arizali),
+            DepodakiCihazSayisi = DurumSayisiniGetir(durumSayilari, CihazDurumu.Depoda),
             KategoriSecenekleri = await KategoriSecenekleriniGetirAsync(),
+            DurumSecenekleri = DurumSecenekleriniGetir(),
             Cihazlar = await sorgu
                 .OrderByDescending(c => c.OlusturulmaTarihi)
                 .Select(c => new CihazListItemViewModel
@@ -61,10 +82,12 @@ public class CihazController : Controller
                     CihazAdi = c.CihazAdi,
                     KategoriAdi = c.Kategori.Ad,
                     Durum = DurumEtiketi(c.Durum),
+                    DurumCssSinifi = DurumCssSinifi(c.Durum),
                     GarantiVarMi = c.GarantiVarMi,
                     GarantiBitisTarihi = c.GarantiBitisTarihi,
                     EkleyenKullaniciAdi = c.EkleyenKullanici.AdSoyad,
-                    UstCihazAdi = c.UstCihaz != null ? c.UstCihaz.CihazAdi : null
+                    UstCihazAdi = c.UstCihaz != null ? c.UstCihaz.CihazAdi : null,
+                    DuzenleyebilirMi = adminMi || c.EkleyenKullaniciId == kullaniciId
                 })
                 .ToListAsync()
         };
@@ -112,6 +135,7 @@ public class CihazController : Controller
             UstCihazBilgisi = cihaz.UstCihaz != null
                 ? $"{cihaz.UstCihaz.CihazKodu} - {cihaz.UstCihaz.CihazAdi} ({cihaz.UstCihaz.Kategori.Ad})"
                 : null,
+            DuzenleyebilirMi = CihazDuzenleyebilirMi(cihaz),
             TeknikOzellikler = teknikOzellikler,
             AltCihazlar = cihaz.AltCihazlar
                 .OrderBy(c => c.CihazKodu)
@@ -200,6 +224,146 @@ public class CihazController : Controller
         return RedirectToAction(nameof(Details), new { id = cihaz.Id });
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var cihaz = await _context.Cihazlar
+            .AsNoTracking()
+            .Include(c => c.Kategori)
+            .Include(c => c.EkleyenKullanici)
+            .Include(c => c.UstCihaz)
+                .ThenInclude(c => c!.Kategori)
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (cihaz == null)
+        {
+            return NotFound();
+        }
+
+        if (!CihazDuzenleyebilirMi(cihaz))
+        {
+            return Forbid();
+        }
+
+        var model = new CihazEditViewModel
+        {
+            Id = cihaz.Id,
+            CihazKodu = cihaz.CihazKodu,
+            KategoriAdi = cihaz.Kategori.Ad,
+            EkleyenKullaniciAdi = cihaz.EkleyenKullanici.AdSoyad,
+            CihazAdi = cihaz.CihazAdi,
+            Marka = cihaz.Marka,
+            ModelAdi = cihaz.ModelAdi,
+            SeriNo = cihaz.SeriNo,
+            Durum = cihaz.Durum,
+            GarantiVarMi = cihaz.GarantiVarMi,
+            GarantiBitisTarihi = cihaz.GarantiBitisTarihi,
+            UstCihazId = cihaz.UstCihazId,
+            UstCihazBilgisi = UstCihazBilgisiGetir(cihaz.UstCihaz),
+            UstCihazaBaglanabilirMi = cihaz.Kategori.UstCihazaBaglanabilirMi
+        };
+
+        CihazEditModeliniTamamla(model);
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(CihazEditViewModel model)
+    {
+        // Formdan gelen Id ile gercek cihaz kaydini yeniden okuyorum.
+        // Boylece kullanici formda olmayan sistem alanlarini degistirmeye calissa bile dikkate almiyorum.
+        var cihaz = await _context.Cihazlar
+            .Include(c => c.Kategori)
+            .Include(c => c.EkleyenKullanici)
+            .Include(c => c.UstCihaz)
+                .ThenInclude(c => c!.Kategori)
+            .FirstOrDefaultAsync(c => c.Id == model.Id);
+
+        if (cihaz == null)
+        {
+            return NotFound();
+        }
+
+        if (!CihazDuzenleyebilirMi(cihaz))
+        {
+            return Forbid();
+        }
+
+        if (!model.GarantiVarMi)
+        {
+            model.GarantiBitisTarihi = null;
+        }
+
+        if (!cihaz.Kategori.UstCihazaBaglanabilirMi)
+        {
+            model.UstCihazId = null;
+        }
+
+        await CihazEditIliskisiniDogrulaAsync(cihaz, model.UstCihazId);
+
+        if (!ModelState.IsValid)
+        {
+            CihazEditModeliniTamamla(model, cihaz);
+            return View(model);
+        }
+
+        cihaz.CihazAdi = model.CihazAdi.Trim();
+        cihaz.Marka = BosIseNull(model.Marka);
+        cihaz.ModelAdi = BosIseNull(model.ModelAdi);
+        cihaz.SeriNo = BosIseNull(model.SeriNo);
+        cihaz.Durum = model.Durum;
+        cihaz.GarantiVarMi = model.GarantiVarMi;
+        cihaz.GarantiBitisTarihi = model.GarantiBitisTarihi;
+        cihaz.UstCihazId = model.UstCihazId;
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            ModelState.AddModelError(string.Empty, "Cihaz güncellenirken beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.");
+            CihazEditModeliniTamamla(model, cihaz);
+            return View(model);
+        }
+
+        TempData["BasariMesaji"] = $"{cihaz.CihazKodu} kodlu cihaz bilgileri güncellendi.";
+        return RedirectToAction(nameof(Details), new { id = cihaz.Id });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> UstCihazAra(string? arama, int? haricCihazId)
+    {
+        // Ust cihaz listesini sayfaya komple basmak yerine arama geldikce kucuk sonuc listesi donduruyorum.
+        // Envanter buyudugunde hem ekran daha kullanisli kalir hem de gereksiz veri tasinmaz.
+        if (string.IsNullOrWhiteSpace(arama) || arama.Trim().Length < 2)
+        {
+            return Json(Array.Empty<object>());
+        }
+
+        var temizArama = arama.Trim();
+        var sonuc = await _context.Cihazlar
+            .AsNoTracking()
+            .Include(c => c.Kategori)
+            .Where(c => c.Kategori.AktifMi && c.Kategori.AnaCihazOlabilirMi)
+            .Where(c => !haricCihazId.HasValue || c.Id != haricCihazId.Value)
+            .Where(c =>
+                c.CihazKodu.Contains(temizArama) ||
+                c.CihazAdi.Contains(temizArama) ||
+                (c.SeriNo != null && c.SeriNo.Contains(temizArama)))
+            .OrderBy(c => c.CihazKodu)
+            .Take(20)
+            .Select(c => new
+            {
+                id = c.Id,
+                text = $"{c.CihazKodu} - {c.CihazAdi} ({c.Kategori.Ad})"
+            })
+            .ToListAsync();
+
+        return Json(sonuc);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TeknikOzellikKaydet(TeknikOzellikKaydetViewModel model)
@@ -282,22 +446,32 @@ public class CihazController : Controller
     {
         model.KategoriSecenekleri = await KategoriSecenekleriniGetirAsync();
         model.KategoriIliskiKurallari = await KategoriIliskiKurallariniGetirAsync();
+        model.DurumSecenekleri = DurumSecenekleriniGetir();
+    }
 
-        model.DurumSecenekleri = new List<SelectListItem>
+    private void CihazEditModeliniTamamla(CihazEditViewModel model, Cihaz? cihaz = null)
+    {
+        if (cihaz != null)
+        {
+            model.CihazKodu = cihaz.CihazKodu;
+            model.KategoriAdi = cihaz.Kategori.Ad;
+            model.EkleyenKullaniciAdi = cihaz.EkleyenKullanici.AdSoyad;
+            model.UstCihazaBaglanabilirMi = cihaz.Kategori.UstCihazaBaglanabilirMi;
+            model.UstCihazBilgisi = UstCihazBilgisiGetir(cihaz.UstCihaz);
+        }
+
+        model.DurumSecenekleri = DurumSecenekleriniGetir();
+    }
+
+    private static List<SelectListItem> DurumSecenekleriniGetir()
+    {
+        return new List<SelectListItem>
         {
             new("Aktif", CihazDurumu.Aktif.ToString()),
             new("Depoda", CihazDurumu.Depoda.ToString()),
             new("Arızalı", CihazDurumu.Arizali.ToString()),
             new("Hurda", CihazDurumu.Hurda.ToString())
         };
-
-        model.UstCihazSecenekleri = await _context.Cihazlar
-            .AsNoTracking()
-            .Include(c => c.Kategori)
-            .Where(c => c.Kategori.AktifMi && c.Kategori.AnaCihazOlabilirMi)
-            .OrderBy(c => c.CihazKodu)
-            .Select(c => new SelectListItem($"{c.CihazKodu} - {c.CihazAdi} ({c.Kategori.Ad})", c.Id.ToString()))
-            .ToListAsync();
     }
 
     private async Task<List<SelectListItem>> KategoriSecenekleriniGetirAsync()
@@ -478,6 +652,54 @@ public class CihazController : Controller
         }
     }
 
+    private async Task CihazEditIliskisiniDogrulaAsync(Cihaz cihaz, int? ustCihazId)
+    {
+        // Arayuzde alan kapali olsa bile son karar burada verilir.
+        // MVC'de guvenilir kontrol Controller/ModelState tarafinda yapilmali.
+        if (!ustCihazId.HasValue)
+        {
+            return;
+        }
+
+        if (!cihaz.Kategori.UstCihazaBaglanabilirMi)
+        {
+            ModelState.AddModelError(nameof(CihazEditViewModel.UstCihazId), "Bu kategori için ana cihaz seçimi yapılamaz.");
+            return;
+        }
+
+        if (ustCihazId.Value == cihaz.Id)
+        {
+            ModelState.AddModelError(nameof(CihazEditViewModel.UstCihazId), "Bir cihaz kendi üst cihazı olamaz.");
+            return;
+        }
+
+        var ustCihaz = await _context.Cihazlar
+            .AsNoTracking()
+            .Include(c => c.Kategori)
+            .FirstOrDefaultAsync(c => c.Id == ustCihazId.Value);
+
+        if (ustCihaz == null)
+        {
+            ModelState.AddModelError(nameof(CihazEditViewModel.UstCihazId), "Seçilen ana cihaz bulunamadı.");
+            return;
+        }
+
+        if (!ustCihaz.Kategori.AnaCihazOlabilirMi)
+        {
+            ModelState.AddModelError(nameof(CihazEditViewModel.UstCihazId), "Seçilen cihaz ana cihaz olarak kullanılamaz.");
+        }
+    }
+
+    private bool CihazDuzenleyebilirMi(Cihaz cihaz)
+    {
+        return AdminMi() || cihaz.EkleyenKullaniciId == OturumKullaniciIdGetir();
+    }
+
+    private bool AdminMi()
+    {
+        return User.IsInRole(KullaniciRolu.Admin.ToString());
+    }
+
     private int OturumKullaniciIdGetir()
     {
         var idDegeri = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -487,6 +709,20 @@ public class CihazController : Controller
         }
 
         return kullaniciId;
+    }
+
+    private static int DurumSayisiniGetir(
+        IReadOnlyDictionary<CihazDurumu, int> durumSayilari,
+        CihazDurumu durum)
+    {
+        return durumSayilari.TryGetValue(durum, out var sayi) ? sayi : 0;
+    }
+
+    private static string? UstCihazBilgisiGetir(Cihaz? ustCihaz)
+    {
+        return ustCihaz == null
+            ? null
+            : $"{ustCihaz.CihazKodu} - {ustCihaz.CihazAdi} ({ustCihaz.Kategori.Ad})";
     }
 
     private static string? BosIseNull(string? deger)
@@ -503,6 +739,18 @@ public class CihazController : Controller
             CihazDurumu.Arizali => "Arızalı",
             CihazDurumu.Hurda => "Hurda",
             _ => durum.ToString()
+        };
+    }
+
+    private static string DurumCssSinifi(CihazDurumu durum)
+    {
+        return durum switch
+        {
+            CihazDurumu.Aktif => "bg-success",
+            CihazDurumu.Depoda => "bg-warning text-dark",
+            CihazDurumu.Arizali => "bg-danger",
+            CihazDurumu.Hurda => "bg-dark",
+            _ => "bg-secondary"
         };
     }
 

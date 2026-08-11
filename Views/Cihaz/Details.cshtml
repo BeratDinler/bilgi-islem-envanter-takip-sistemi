@@ -9,7 +9,13 @@
         <h1 class="h4 mb-1">@Model.CihazKodu</h1>
         <div class="text-muted small">@Model.CihazAdi</div>
     </div>
-    <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    <div class="d-flex gap-2">
+        @if (Model.DuzenleyebilirMi)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
 </div>
 
 @if (TempData["BasariMesaji"] is string basariMesaji)

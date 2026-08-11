@@ -32,6 +32,8 @@ public class CihazDetayViewModel
 
     public string? UstCihazBilgisi { get; set; }
 
+    public bool DuzenleyebilirMi { get; set; }
+
     public List<CihazAltParcaViewModel> AltCihazlar { get; set; } = new();
 
     public List<TeknikOzellikDegerViewModel> TeknikOzellikler { get; set; } = new();

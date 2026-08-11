@@ -1,0 +1,216 @@
+@model CihazEditViewModel
+
+@{
+    ViewData["Title"] = "Cihaz Bilgilerini Düzenle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">Cihaz Bilgilerini Düzenle</h1>
+        <div class="text-muted small">@Model.CihazKodu - @Model.CihazAdi</div>
+    </div>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Detaya Dön</a>
+</div>
+
+<form asp-action="Edit" method="post" class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="UstCihazaBaglanabilirMi" type="hidden" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Cihaz Kodu</label>
+                <input value="@Model.CihazKodu" class="form-control" readonly />
+                <div class="form-text">Cihaz kodu sistem tarafından üretildiği için düzenlenmez.</div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Kategori</label>
+                <input value="@Model.KategoriAdi" class="form-control" readonly />
+                <div class="form-text">Kategori değişimi teknik özellikleri etkilediği için ayrı bir admin işlemi olarak ele alınır.</div>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="CihazAdi" class="form-label"></label>
+                <input asp-for="CihazAdi" class="form-control" />
+                <span asp-validation-for="CihazAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Durum" class="form-label"></label>
+                <select asp-for="Durum" asp-items="Model.DurumSecenekleri" class="form-select"></select>
+                <span asp-validation-for="Durum" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Marka" class="form-label"></label>
+                <input asp-for="Marka" class="form-control" />
+                <span asp-validation-for="Marka" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="ModelAdi" class="form-label"></label>
+                <input asp-for="ModelAdi" class="form-control" />
+                <span asp-validation-for="ModelAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="SeriNo" class="form-label"></label>
+                <input asp-for="SeriNo" class="form-control" />
+                <span asp-validation-for="SeriNo" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="UstCihazId" class="form-label"></label>
+                <input asp-for="UstCihazId" type="hidden" />
+                <div class="input-group mb-2">
+                    <input type="search" id="ustCihazArama" value="@Model.UstCihazBilgisi" class="form-control" placeholder="Ana cihaz kodu veya adı ara" autocomplete="off" />
+                    <button type="button" id="ustCihazTemizle" class="btn btn-outline-secondary">Temizle</button>
+                </div>
+                <div id="ustCihazSeciliBilgi" class="form-text"></div>
+                <div id="ustCihazSonuclari" class="list-group autocomplete-results d-none"></div>
+                <div id="ustCihazDurumMesaji" class="form-text"></div>
+                <span asp-validation-for="UstCihazId" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-check mt-md-4 pt-md-2">
+                    <input asp-for="GarantiVarMi" class="form-check-input" />
+                    <label asp-for="GarantiVarMi" class="form-check-label"></label>
+                </div>
+            </div>
+
+            <div class="col-md-6" id="garantiTarihiAlani">
+                <label asp-for="GarantiBitisTarihi" class="form-label"></label>
+                <input asp-for="GarantiBitisTarihi" class="form-control" />
+                <span asp-validation-for="GarantiBitisTarihi" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer bg-white d-flex justify-content-end gap-2">
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">İptal</a>
+        <button type="submit" class="btn btn-primary">Güncelle</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const garantiSecimi = document.getElementById("GarantiVarMi");
+            const garantiTarihiAlani = document.getElementById("garantiTarihiAlani");
+            const garantiTarihi = document.getElementById("GarantiBitisTarihi");
+            const ustCihazId = document.getElementById("UstCihazId");
+            const ustCihazArama = document.getElementById("ustCihazArama");
+            const ustCihazTemizle = document.getElementById("ustCihazTemizle");
+            const ustCihazSeciliBilgi = document.getElementById("ustCihazSeciliBilgi");
+            const ustCihazSonuclari = document.getElementById("ustCihazSonuclari");
+            const ustCihazDurumMesaji = document.getElementById("ustCihazDurumMesaji");
+            const ustCihazaBaglanabilirMi = @Json.Serialize(Model.UstCihazaBaglanabilirMi);
+            const haricCihazId = @Model.Id;
+            const ustCihazAramaAdresi = "@Url.Action("UstCihazAra", "Cihaz")";
+            let ustCihazAramaZamanlayici;
+
+            function garantiAlaniniGuncelle() {
+                const garantiVar = garantiSecimi.checked;
+                garantiTarihiAlani.classList.toggle("d-none", !garantiVar);
+                garantiTarihi.disabled = !garantiVar;
+
+                if (!garantiVar) {
+                    garantiTarihi.value = "";
+                }
+            }
+
+            function mesajYaz(element, metin, tip = "muted") {
+                element.textContent = metin;
+                element.className = `form-text text-${tip}`;
+            }
+
+            function ustCihazSonuclariniGizle() {
+                ustCihazSonuclari.innerHTML = "";
+                ustCihazSonuclari.classList.add("d-none");
+            }
+
+            function ustCihazSeciminiTemizle() {
+                ustCihazId.value = "";
+                ustCihazArama.value = "";
+                ustCihazSeciliBilgi.textContent = "Ana cihaz seçilmedi.";
+                ustCihazSonuclariniGizle();
+            }
+
+            function ustCihazSonuclariniGoster(sonuclar) {
+                ustCihazSonuclari.innerHTML = "";
+
+                if (sonuclar.length === 0) {
+                    ustCihazSonuclari.innerHTML = '<div class="list-group-item text-muted small">Eşleşen ana cihaz bulunamadı.</div>';
+                    ustCihazSonuclari.classList.remove("d-none");
+                    return;
+                }
+
+                sonuclar.forEach((sonuc) => {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "list-group-item list-group-item-action";
+                    button.textContent = sonuc.text;
+                    button.addEventListener("click", () => {
+                        ustCihazId.value = sonuc.id;
+                        ustCihazArama.value = sonuc.text;
+                        ustCihazSeciliBilgi.textContent = `Seçilen ana cihaz: ${sonuc.text}`;
+                        ustCihazSonuclariniGizle();
+                    });
+
+                    ustCihazSonuclari.appendChild(button);
+                });
+
+                ustCihazSonuclari.classList.remove("d-none");
+            }
+
+            async function ustCihazAra() {
+                const arama = ustCihazArama.value.trim();
+                ustCihazId.value = "";
+
+                if (arama.length < 2) {
+                    ustCihazSonuclariniGizle();
+                    mesajYaz(ustCihazDurumMesaji, "Ana cihaz kodu veya adı yazarak arayın. En fazla 20 sonuç gösterilir.");
+                    return;
+                }
+
+                mesajYaz(ustCihazDurumMesaji, "Ana cihazlar aranıyor...");
+                const adres = `${ustCihazAramaAdresi}?arama=${encodeURIComponent(arama)}&haricCihazId=${haricCihazId}`;
+                const yanit = await fetch(adres);
+                const sonuclar = await yanit.json();
+                ustCihazSonuclariniGoster(sonuclar);
+                mesajYaz(ustCihazDurumMesaji, "Ana cihaz kodu veya adı yazarak arayın. En fazla 20 sonuç gösterilir.");
+            }
+
+            garantiSecimi.addEventListener("change", garantiAlaniniGuncelle);
+            garantiAlaniniGuncelle();
+
+            if (!ustCihazaBaglanabilirMi) {
+                ustCihazSeciminiTemizle();
+                ustCihazArama.disabled = true;
+                ustCihazTemizle.disabled = true;
+                mesajYaz(ustCihazDurumMesaji, "Bu kategori için ana cihaz seçimi yapılmaz.");
+                return;
+            }
+
+            ustCihazSeciliBilgi.textContent = ustCihazId.value
+                ? `Seçilen ana cihaz: ${ustCihazArama.value}`
+                : "Ana cihaz seçilmedi.";
+            mesajYaz(ustCihazDurumMesaji, "Ana cihaz kodu veya adı yazarak arayın. En fazla 20 sonuç gösterilir.");
+
+            ustCihazArama.addEventListener("input", () => {
+                clearTimeout(ustCihazAramaZamanlayici);
+                ustCihazAramaZamanlayici = setTimeout(ustCihazAra, 250);
+            });
+
+            ustCihazTemizle.addEventListener("click", () => {
+                ustCihazSeciminiTemizle();
+                mesajYaz(ustCihazDurumMesaji, "Ana cihaz kodu veya adı yazarak arayın. En fazla 20 sonuç gösterilir.");
+            });
+        })();
+    </script>
+}

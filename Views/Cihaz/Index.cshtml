@@ -7,7 +7,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
         <h1 class="h4 mb-1">Cihaz Envanteri</h1>
-        <div class="text-muted small">Toplam kayıt: @Model.Cihazlar.Count</div>
+        <div class="text-muted small">Filtre sonucunda görünen kayıt: @Model.Cihazlar.Count</div>
     </div>
     <a asp-action="Create" class="btn btn-primary">Yeni Cihaz Ekle</a>
 </div>
@@ -17,20 +17,53 @@
     <div class="alert alert-success">@basariMesaji</div>
 }
 
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="stat-card stat-card-blue">
+            <div class="stat-label">Toplam Cihaz</div>
+            <div class="stat-value">@Model.ToplamCihazSayisi</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-card-green">
+            <div class="stat-label">Aktif Kullanımda</div>
+            <div class="stat-value">@Model.AktifCihazSayisi</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-card-red">
+            <div class="stat-label">Arızalı Cihaz</div>
+            <div class="stat-value">@Model.ArizaliCihazSayisi</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-card-yellow">
+            <div class="stat-label">Depoda / Yedek</div>
+            <div class="stat-value">@Model.DepodakiCihazSayisi</div>
+        </div>
+    </div>
+</div>
+
 <form method="get" asp-action="Index" class="card border-0 shadow-sm mb-3">
     <div class="card-body">
         <div class="row g-2">
-            <div class="col-md-6">
+            <div class="col-lg-4">
                 <label asp-for="AramaMetni" class="form-label">Arama</label>
                 <input asp-for="AramaMetni" class="form-control" placeholder="Cihaz kodu, cihaz adı veya seri no" />
             </div>
-            <div class="col-md-4">
+            <div class="col-lg-3">
                 <label asp-for="KategoriId" class="form-label">Kategori</label>
                 <select asp-for="KategoriId" asp-items="Model.KategoriSecenekleri" class="form-select">
                     <option value="">Tüm kategoriler</option>
                 </select>
             </div>
-            <div class="col-md-2 d-flex align-items-end gap-2">
+            <div class="col-lg-3">
+                <label asp-for="Durum" class="form-label">Durum</label>
+                <select asp-for="Durum" asp-items="Model.DurumSecenekleri" class="form-select">
+                    <option value="">Tüm durumlar</option>
+                </select>
+            </div>
+            <div class="col-lg-2 d-flex align-items-end gap-2">
                 <button type="submit" class="btn btn-outline-primary w-100">Filtrele</button>
                 <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
             </div>
@@ -39,6 +72,7 @@
 </form>
 
 <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold">Envanter Listesi</div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
@@ -69,7 +103,7 @@
                             <td>@cihaz.CihazAdi</td>
                             <td>@cihaz.KategoriAdi</td>
                             <td>
-                                <span class="badge bg-secondary">@cihaz.Durum</span>
+                                <span class="badge @cihaz.DurumCssSinifi">@cihaz.Durum</span>
                             </td>
                             <td>
                                 @if (cihaz.GarantiVarMi)
@@ -84,7 +118,13 @@
                             <td>@(cihaz.UstCihazAdi ?? "-")</td>
                             <td>@cihaz.EkleyenKullaniciAdi</td>
                             <td class="text-end">
-                                <a asp-action="Details" asp-route-id="@cihaz.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                                <div class="btn-group btn-group-sm">
+                                    <a asp-action="Details" asp-route-id="@cihaz.Id" class="btn btn-outline-primary">Detay</a>
+                                    @if (cihaz.DuzenleyebilirMi)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@cihaz.Id" class="btn btn-outline-secondary">Düzenle</a>
+                                    }
+                                </div>
                             </td>
                         </tr>
                     }

@@ -12,6 +12,8 @@ public class CihazListItemViewModel
 
     public string Durum { get; set; } = string.Empty;
 
+    public string DurumCssSinifi { get; set; } = "bg-secondary";
+
     public bool GarantiVarMi { get; set; }
 
     public DateTime? GarantiBitisTarihi { get; set; }
@@ -19,4 +21,6 @@ public class CihazListItemViewModel
     public string EkleyenKullaniciAdi { get; set; } = string.Empty;
 
     public string? UstCihazAdi { get; set; }
+
+    public bool DuzenleyebilirMi { get; set; }
 }
