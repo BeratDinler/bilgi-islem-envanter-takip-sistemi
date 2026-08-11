@@ -35,6 +35,8 @@ public class AppDbContext : DbContext
             // Aksi halde cihaz kodu üretirken aynı ön ek karışıklık çıkarabilir.
             entity.HasIndex(k => k.Ad).IsUnique();
             entity.HasIndex(k => k.KodOnEki).IsUnique();
+            entity.Property(k => k.AnaCihazOlabilirMi).HasDefaultValue(false);
+            entity.Property(k => k.UstCihazaBaglanabilirMi).HasDefaultValue(false);
         });
 
         modelBuilder.Entity<Cihaz>(entity =>

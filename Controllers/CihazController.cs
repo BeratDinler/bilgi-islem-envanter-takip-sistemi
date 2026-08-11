@@ -88,6 +88,8 @@ public class CihazController : Controller
             model.GarantiBitisTarihi = null;
         }
 
+        await CihazIliskiKurallariniDogrulaAsync(model);
+
         if (!ModelState.IsValid)
         {
             await SecimListeleriniDoldurAsync(model);
@@ -133,6 +135,7 @@ public class CihazController : Controller
     private async Task SecimListeleriniDoldurAsync(CihazCreateViewModel model)
     {
         model.KategoriSecenekleri = await KategoriSecenekleriniGetirAsync();
+        model.KategoriIliskiKurallari = await KategoriIliskiKurallariniGetirAsync();
 
         model.DurumSecenekleri = new List<SelectListItem>
         {
@@ -142,13 +145,12 @@ public class CihazController : Controller
             new("Hurda", CihazDurumu.Hurda.ToString())
         };
 
-        var anaCihazKodOnEkleri = new[] { "KSA", "SNC" };
         model.UstCihazSecenekleri = await _context.Cihazlar
             .AsNoTracking()
             .Include(c => c.Kategori)
-            .Where(c => anaCihazKodOnEkleri.Contains(c.Kategori.KodOnEki))
+            .Where(c => c.Kategori.AktifMi && c.Kategori.AnaCihazOlabilirMi)
             .OrderBy(c => c.CihazKodu)
-            .Select(c => new SelectListItem($"{c.CihazKodu} - {c.CihazAdi}", c.Id.ToString()))
+            .Select(c => new SelectListItem($"{c.CihazKodu} - {c.CihazAdi} ({c.Kategori.Ad})", c.Id.ToString()))
             .ToListAsync();
     }
 
@@ -160,6 +162,67 @@ public class CihazController : Controller
             .OrderBy(k => k.Ad)
             .Select(k => new SelectListItem($"{k.Ad} ({k.KodOnEki})", k.Id.ToString()))
             .ToListAsync();
+    }
+
+    private async Task<List<KategoriIliskiKuralViewModel>> KategoriIliskiKurallariniGetirAsync()
+    {
+        return await _context.Kategoriler
+            .AsNoTracking()
+            .Where(k => k.AktifMi)
+            .Select(k => new KategoriIliskiKuralViewModel
+            {
+                KategoriId = k.Id,
+                AnaCihazOlabilirMi = k.AnaCihazOlabilirMi,
+                UstCihazaBaglanabilirMi = k.UstCihazaBaglanabilirMi
+            })
+            .ToListAsync();
+    }
+
+    private async Task CihazIliskiKurallariniDogrulaAsync(CihazCreateViewModel model)
+    {
+        if (model.KategoriId <= 0)
+        {
+            return;
+        }
+
+        var kategori = await _context.Kategoriler
+            .AsNoTracking()
+            .FirstOrDefaultAsync(k => k.Id == model.KategoriId && k.AktifMi);
+
+        if (kategori == null)
+        {
+            ModelState.AddModelError(nameof(model.KategoriId), "Seçilen kategori bulunamadı.");
+            return;
+        }
+
+        if (!model.UstCihazId.HasValue)
+        {
+            return;
+        }
+
+        // Form devre dışı bıraksa bile POST isteği dışarıdan değiştirilebilir.
+        // Bu yüzden cihaz ilişkisi sunucu tarafında da tekrar kontrol edilir.
+        if (!kategori.UstCihazaBaglanabilirMi)
+        {
+            ModelState.AddModelError(nameof(model.UstCihazId), "Seçilen kategori bir ana cihaza bağlanamaz.");
+            return;
+        }
+
+        var ustCihaz = await _context.Cihazlar
+            .AsNoTracking()
+            .Include(c => c.Kategori)
+            .FirstOrDefaultAsync(c => c.Id == model.UstCihazId.Value);
+
+        if (ustCihaz == null)
+        {
+            ModelState.AddModelError(nameof(model.UstCihazId), "Seçilen ana cihaz bulunamadı.");
+            return;
+        }
+
+        if (!ustCihaz.Kategori.AnaCihazOlabilirMi)
+        {
+            ModelState.AddModelError(nameof(model.UstCihazId), "Seçilen cihaz ana cihaz olarak kullanılamaz.");
+        }
     }
 
     private int OturumKullaniciIdGetir()

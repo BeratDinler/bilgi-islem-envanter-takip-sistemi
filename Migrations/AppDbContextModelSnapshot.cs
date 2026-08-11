@@ -152,6 +152,11 @@ namespace BilgiIslemEnvanterV2.Migrations
                     b.Property<bool>("AktifMi")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("AnaCihazOlabilirMi")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("KodOnEki")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -159,6 +164,11 @@ namespace BilgiIslemEnvanterV2.Migrations
 
                     b.Property<int?>("OlusturanKullaniciId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("UstCihazaBaglanabilirMi")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.HasKey("Id");
 

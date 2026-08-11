@@ -57,17 +57,17 @@ public static class DbInitializer
         // Örnek: Yazıcı kategorisi için YZC-000001 gibi kodlar üretilecek.
         var defaultCategories = new[]
         {
-            new Kategori { Ad = "Kasa", KodOnEki = "KSA", Aciklama = "Masaüstü bilgisayar kasaları" },
-            new Kategori { Ad = "Sunucu", KodOnEki = "SNC", Aciklama = "Sunucu donanımları" },
+            new Kategori { Ad = "Kasa", KodOnEki = "KSA", Aciklama = "Masaüstü bilgisayar kasaları", AnaCihazOlabilirMi = true },
+            new Kategori { Ad = "Sunucu", KodOnEki = "SNC", Aciklama = "Sunucu donanımları", AnaCihazOlabilirMi = true },
             new Kategori { Ad = "Yazıcı", KodOnEki = "YZC", Aciklama = "Doküman ve etiket yazıcıları" },
             new Kategori { Ad = "Monitör", KodOnEki = "MNT", Aciklama = "Bilgisayar monitörleri" },
             new Kategori { Ad = "Barkod Okuyucu", KodOnEki = "BRK", Aciklama = "Barkod okuyucu cihazları" },
             new Kategori { Ad = "Tarayıcı", KodOnEki = "TRY", Aciklama = "Evrak tarama cihazları" },
             new Kategori { Ad = "UPS", KodOnEki = "UPS", Aciklama = "Kesintisiz güç kaynakları" },
             new Kategori { Ad = "Switch", KodOnEki = "SWT", Aciklama = "Ağ anahtarlama cihazları" },
-            new Kategori { Ad = "RAM", KodOnEki = "RAM", Aciklama = "Bilgisayar bellek parçaları" },
-            new Kategori { Ad = "Disk", KodOnEki = "DSK", Aciklama = "SSD ve HDD depolama birimleri" },
-            new Kategori { Ad = "Ekran Kartı", KodOnEki = "GPU", Aciklama = "Harici ekran kartları" }
+            new Kategori { Ad = "RAM", KodOnEki = "RAM", Aciklama = "Bilgisayar bellek parçaları", UstCihazaBaglanabilirMi = true },
+            new Kategori { Ad = "Disk", KodOnEki = "DSK", Aciklama = "SSD ve HDD depolama birimleri", UstCihazaBaglanabilirMi = true },
+            new Kategori { Ad = "Ekran Kartı", KodOnEki = "GPU", Aciklama = "Harici ekran kartları", UstCihazaBaglanabilirMi = true }
         };
 
         foreach (var category in defaultCategories)
@@ -79,6 +79,8 @@ public static class DbInitializer
                 // uygulama açıldığında görünen kategori adlarını güncel tutar.
                 existingCategory.Ad = category.Ad;
                 existingCategory.Aciklama = category.Aciklama;
+                existingCategory.AnaCihazOlabilirMi = category.AnaCihazOlabilirMi;
+                existingCategory.UstCihazaBaglanabilirMi = category.UstCihazaBaglanabilirMi;
                 existingCategory.AktifMi = true;
                 existingCategory.OlusturanKullaniciId ??= adminId;
                 continue;

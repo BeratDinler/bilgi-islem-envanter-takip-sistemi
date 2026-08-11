@@ -19,6 +19,14 @@ public class Kategori
     [StringLength(300)]
     public string? Aciklama { get; set; }
 
+    // Bu kategorideki cihazlar başka cihazlara ana cihaz olarak seçilebilir mi?
+    // Örnek: Kasa ve sunucu ana cihaz olabilir.
+    public bool AnaCihazOlabilirMi { get; set; }
+
+    // Bu kategorideki cihazlar bir ana cihazın altına bağlanabilir mi?
+    // Örnek: RAM, disk ve ekran kartı bir kasaya/sunucuya bağlanabilir.
+    public bool UstCihazaBaglanabilirMi { get; set; }
+
     public bool AktifMi { get; set; } = true;
 
     public int? OlusturanKullaniciId { get; set; }

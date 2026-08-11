@@ -1,3 +1,4 @@
+@using System.Text.Json
 @model CihazCreateViewModel
 
 @{
@@ -88,6 +89,9 @@
             const garantiSecimi = document.getElementById("GarantiVarMi");
             const garantiTarihiAlani = document.getElementById("garantiTarihiAlani");
             const garantiTarihi = document.getElementById("GarantiBitisTarihi");
+            const kategoriSecimi = document.getElementById("KategoriId");
+            const ustCihazSecimi = document.getElementById("UstCihazId");
+            const kategoriKurallari = @Html.Raw(JsonSerializer.Serialize(Model.KategoriIliskiKurallari));
 
             function garantiAlaniniGuncelle() {
                 const garantiVar = garantiSecimi.checked;
@@ -101,6 +105,21 @@
 
             garantiSecimi.addEventListener("change", garantiAlaniniGuncelle);
             garantiAlaniniGuncelle();
+
+            function ustCihazAlaniniGuncelle() {
+                const kategoriId = Number(kategoriSecimi.value);
+                const kural = kategoriKurallari.find((item) => item.KategoriId === kategoriId);
+                const ustCihazaBaglanabilir = Boolean(kural?.UstCihazaBaglanabilirMi);
+
+                ustCihazSecimi.disabled = !ustCihazaBaglanabilir;
+
+                if (!ustCihazaBaglanabilir) {
+                    ustCihazSecimi.value = "";
+                }
+            }
+
+            kategoriSecimi.addEventListener("change", ustCihazAlaniniGuncelle);
+            ustCihazAlaniniGuncelle();
         })();
     </script>
 }
