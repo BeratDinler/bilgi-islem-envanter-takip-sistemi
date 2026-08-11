@@ -22,6 +22,9 @@
                     <option value="">Kategori seçiniz</option>
                 </select>
                 <div id="kategoriDurumMesaji" class="form-text"></div>
+                <div id="cihazKoduBilgi" class="alert alert-info py-2 px-3 mt-2 mb-0 small">
+                    Kategori seçilince cihaz kodu formatı burada gösterilir.
+                </div>
                 <span asp-validation-for="KategoriId" class="text-danger small"></span>
             </div>
 
@@ -96,6 +99,7 @@
             const kategoriArama = document.getElementById("kategoriArama");
             const kategoriSecimi = document.getElementById("KategoriId");
             const kategoriDurumMesaji = document.getElementById("kategoriDurumMesaji");
+            const cihazKoduBilgi = document.getElementById("cihazKoduBilgi");
             const ustCihazArama = document.getElementById("ustCihazArama");
             const ustCihazSecimi = document.getElementById("UstCihazId");
             const ustCihazDurumMesaji = document.getElementById("ustCihazDurumMesaji");
@@ -132,6 +136,18 @@
             function mesajYaz(element, metin, tip = "muted") {
                 element.textContent = metin;
                 element.className = `form-text text-${tip}`;
+            }
+
+            function cihazKoduBilgisiniGuncelle(kural) {
+                if (!kural) {
+                    cihazKoduBilgi.textContent = "Kategori seçilince cihaz kodu formatı burada gösterilir.";
+                    cihazKoduBilgi.className = "alert alert-info py-2 px-3 mt-2 mb-0 small";
+                    return;
+                }
+
+                const kodOnEki = kural.KodOnEki;
+                cihazKoduBilgi.textContent = `Cihaz kodu kayıt sırasında sistem tarafından üretilecek. Örnek format: ${kodOnEki}-000001.`;
+                cihazKoduBilgi.className = "alert alert-primary py-2 px-3 mt-2 mb-0 small";
             }
 
             function secenekleriFiltrele(selectElement, aramaMetni) {
@@ -172,6 +188,8 @@
                 const ustCihazaBaglanabilir = Boolean(kural?.UstCihazaBaglanabilirMi);
                 const anaCihazOlabilir = Boolean(kural?.AnaCihazOlabilirMi);
                 const ustCihazSayisi = ustCihazSayisiGetir();
+
+                cihazKoduBilgisiniGuncelle(kategoriSecildi ? kural : null);
 
                 if (aramaSonucuYok) {
                     mesajYaz(kategoriDurumMesaji, "Eşleşen kategori bulunamadı.", "danger");

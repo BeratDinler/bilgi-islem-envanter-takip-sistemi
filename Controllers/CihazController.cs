@@ -172,6 +172,7 @@ public class CihazController : Controller
             .Select(k => new KategoriIliskiKuralViewModel
             {
                 KategoriId = k.Id,
+                KodOnEki = k.KodOnEki,
                 AnaCihazOlabilirMi = k.AnaCihazOlabilirMi,
                 UstCihazaBaglanabilirMi = k.UstCihazaBaglanabilirMi
             })
