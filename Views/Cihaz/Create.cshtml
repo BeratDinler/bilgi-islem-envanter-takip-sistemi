@@ -1,0 +1,106 @@
+@model CihazCreateViewModel
+
+@{
+    ViewData["Title"] = "Yeni Cihaz Ekle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Yeni Cihaz Ekle</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+</div>
+
+<form asp-action="Create" method="post" class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="KategoriId" class="form-label"></label>
+                <select asp-for="KategoriId" asp-items="Model.KategoriSecenekleri" class="form-select">
+                    <option value="">Kategori seçiniz</option>
+                </select>
+                <span asp-validation-for="KategoriId" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Durum" class="form-label"></label>
+                <select asp-for="Durum" asp-items="Model.DurumSecenekleri" class="form-select"></select>
+                <span asp-validation-for="Durum" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="CihazAdi" class="form-label"></label>
+                <input asp-for="CihazAdi" class="form-control" />
+                <span asp-validation-for="CihazAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="SeriNo" class="form-label"></label>
+                <input asp-for="SeriNo" class="form-control" />
+                <span asp-validation-for="SeriNo" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Marka" class="form-label"></label>
+                <input asp-for="Marka" class="form-control" />
+                <span asp-validation-for="Marka" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ModelAdi" class="form-label"></label>
+                <input asp-for="ModelAdi" class="form-control" />
+                <span asp-validation-for="ModelAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="UstCihazId" class="form-label"></label>
+                <select asp-for="UstCihazId" asp-items="Model.UstCihazSecenekleri" class="form-select">
+                    <option value="">Bağımsız cihaz</option>
+                </select>
+                <span asp-validation-for="UstCihazId" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-check mt-md-4 pt-md-2">
+                    <input asp-for="GarantiVarMi" class="form-check-input" />
+                    <label asp-for="GarantiVarMi" class="form-check-label"></label>
+                </div>
+            </div>
+
+            <div class="col-md-6" id="garantiTarihiAlani">
+                <label asp-for="GarantiBitisTarihi" class="form-label"></label>
+                <input asp-for="GarantiBitisTarihi" class="form-control" />
+                <span asp-validation-for="GarantiBitisTarihi" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer bg-white d-flex justify-content-end gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const garantiSecimi = document.getElementById("GarantiVarMi");
+            const garantiTarihiAlani = document.getElementById("garantiTarihiAlani");
+            const garantiTarihi = document.getElementById("GarantiBitisTarihi");
+
+            function garantiAlaniniGuncelle() {
+                const garantiVar = garantiSecimi.checked;
+                garantiTarihiAlani.classList.toggle("d-none", !garantiVar);
+                garantiTarihi.disabled = !garantiVar;
+
+                if (!garantiVar) {
+                    garantiTarihi.value = "";
+                }
+            }
+
+            garantiSecimi.addEventListener("change", garantiAlaniniGuncelle);
+            garantiAlaniniGuncelle();
+        })();
+    </script>
+}

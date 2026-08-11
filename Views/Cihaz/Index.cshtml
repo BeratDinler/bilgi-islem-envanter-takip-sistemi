@@ -1,0 +1,91 @@
+@model CihazIndexViewModel
+
+@{
+    ViewData["Title"] = "Cihaz Envanteri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">Cihaz Envanteri</h1>
+        <div class="text-muted small">Toplam kayıt: @Model.Cihazlar.Count</div>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Yeni Cihaz Ekle</a>
+</div>
+
+@if (TempData["BasariMesaji"] is string basariMesaji)
+{
+    <div class="alert alert-success">@basariMesaji</div>
+}
+
+<form method="get" asp-action="Index" class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <label asp-for="AramaMetni" class="form-label">Arama</label>
+                <input asp-for="AramaMetni" class="form-control" placeholder="Cihaz kodu, cihaz adı veya seri no" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="KategoriId" class="form-label">Kategori</label>
+                <select asp-for="KategoriId" asp-items="Model.KategoriSecenekleri" class="form-select">
+                    <option value="">Tüm kategoriler</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-outline-primary w-100">Filtrele</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Cihaz Kodu</th>
+                    <th>Cihaz Adı</th>
+                    <th>Kategori</th>
+                    <th>Durum</th>
+                    <th>Garanti</th>
+                    <th>Üst Cihaz</th>
+                    <th>Ekleyen</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Cihazlar.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Kayıt bulunamadı.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var cihaz in Model.Cihazlar)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@cihaz.CihazKodu</td>
+                            <td>@cihaz.CihazAdi</td>
+                            <td>@cihaz.KategoriAdi</td>
+                            <td>
+                                <span class="badge bg-secondary">@cihaz.Durum</span>
+                            </td>
+                            <td>
+                                @if (cihaz.GarantiVarMi)
+                                {
+                                    <span>@cihaz.GarantiBitisTarihi?.ToString("dd.MM.yyyy")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Yok</span>
+                                }
+                            </td>
+                            <td>@(cihaz.UstCihazAdi ?? "-")</td>
+                            <td>@cihaz.EkleyenKullaniciAdi</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
