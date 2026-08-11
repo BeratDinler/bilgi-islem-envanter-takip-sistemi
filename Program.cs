@@ -1,4 +1,5 @@
 using BilgiIslemEnvanterV2.Data;
+using BilgiIslemEnvanterV2.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,6 +22,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Cihaz kodu üretme gibi iş kurallarını controller içine yazmamak için servis olarak ekliyorum.
+builder.Services.AddScoped<ICihazKodService, CihazKodService>();
 
 var app = builder.Build();
 
