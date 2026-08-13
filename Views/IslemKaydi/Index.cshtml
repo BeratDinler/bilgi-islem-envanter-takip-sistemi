@@ -1,0 +1,91 @@
+@model IslemKaydiIndexViewModel
+
+@{
+    ViewData["Title"] = "Arıza ve Bakım Logları";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">Arıza ve Bakım Logları</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.CihazBaslik))
+        {
+            <div class="text-muted small">@Model.CihazBaslik için işlem geçmişi</div>
+        }
+        else
+        {
+            <div class="text-muted small">Cihazlara yapılan arıza, bakım ve kontrol işlemleri</div>
+        }
+    </div>
+    <a asp-controller="Cihaz" asp-action="Index" class="btn btn-outline-secondary">Cihaz Listesine Dön</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-2 align-items-end">
+            @if (Model.CihazId.HasValue)
+            {
+                <input type="hidden" name="cihazId" value="@Model.CihazId" />
+            }
+
+            <div class="col-md-9">
+                <label for="aramaMetni" class="form-label">Arama</label>
+                <input id="aramaMetni"
+                       name="aramaMetni"
+                       value="@Model.AramaMetni"
+                       class="form-control"
+                       placeholder="Cihaz kodu, cihaz adı, açıklama veya sonuç ara" />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">Filtrele</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold">İşlem Kayıtları</div>
+    <div class="card-body">
+        @if (!Model.IslemKayitlari.Any())
+        {
+            <div class="text-muted small">Kayıt bulunamadı.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Cihaz</th>
+                            <th>İşlem Tipi</th>
+                            <th>Açıklama</th>
+                            <th>Sonuç</th>
+                            <th>İşlem Yapan</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var islem in Model.IslemKayitlari)
+                        {
+                            <tr>
+                                <td class="text-nowrap">@islem.IslemTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    <div class="fw-semibold">@islem.CihazKodu</div>
+                                    <div class="text-muted small">@islem.CihazAdi</div>
+                                </td>
+                                <td><span class="badge @islem.IslemTipiCssSinifi">@islem.IslemTipi</span></td>
+                                <td class="log-description">@islem.Aciklama</td>
+                                <td class="log-description">@(islem.Sonuc ?? "-")</td>
+                                <td>@islem.IslemYapanKullaniciAdi</td>
+                                <td class="text-end">
+                                    <a asp-controller="Cihaz" asp-action="Details" asp-route-id="@islem.CihazId" class="btn btn-sm btn-outline-primary">Cihazı Aç</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

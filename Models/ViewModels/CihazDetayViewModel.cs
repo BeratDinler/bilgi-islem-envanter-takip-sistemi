@@ -14,6 +14,8 @@ public class CihazDetayViewModel
 
     public string Durum { get; set; } = string.Empty;
 
+    public string DurumCssSinifi { get; set; } = "bg-secondary";
+
     public string? Marka { get; set; }
 
     public string? ModelAdi { get; set; }
@@ -79,6 +81,8 @@ public class TeknikOzellikSecenekViewModel
 public class IslemKaydiOzetViewModel
 {
     public string IslemTipi { get; set; } = string.Empty;
+
+    public string IslemTipiCssSinifi { get; set; } = "bg-secondary";
 
     public string Aciklama { get; set; } = string.Empty;
 

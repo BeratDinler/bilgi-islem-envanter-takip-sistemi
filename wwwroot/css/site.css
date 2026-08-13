@@ -81,3 +81,14 @@ body {
 .table thead th {
   white-space: nowrap;
 }
+
+.log-description {
+  max-width: 340px;
+  white-space: normal;
+}
+
+@media (max-width: 576px) {
+  .btn {
+    white-space: normal;
+  }
+}

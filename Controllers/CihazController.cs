@@ -124,6 +124,7 @@ public class CihazController : Controller
             CihazAdi = cihaz.CihazAdi,
             KategoriAdi = cihaz.Kategori.Ad,
             Durum = DurumEtiketi(cihaz.Durum),
+            DurumCssSinifi = DurumCssSinifi(cihaz.Durum),
             Marka = cihaz.Marka,
             ModelAdi = cihaz.ModelAdi,
             SeriNo = cihaz.SeriNo,
@@ -152,6 +153,7 @@ public class CihazController : Controller
                 .Select(i => new IslemKaydiOzetViewModel
                 {
                     IslemTipi = IslemTipiEtiketi(i.IslemTipi),
+                    IslemTipiCssSinifi = IslemTipiCssSinifi(i.IslemTipi),
                     Aciklama = i.Aciklama,
                     Sonuc = i.Sonuc,
                     IslemYapanKullaniciAdi = i.IslemYapanKullanici.AdSoyad,
@@ -764,6 +766,19 @@ public class CihazController : Controller
             IslemTipi.YazilimKurulumu => "Yazılım Kurulumu",
             IslemTipi.Kontrol => "Kontrol",
             _ => islemTipi.ToString()
+        };
+    }
+
+    private static string IslemTipiCssSinifi(IslemTipi islemTipi)
+    {
+        return islemTipi switch
+        {
+            IslemTipi.Ariza => "bg-danger",
+            IslemTipi.Bakim => "bg-success",
+            IslemTipi.ParcaDegisimi => "bg-warning text-dark",
+            IslemTipi.YazilimKurulumu => "bg-primary",
+            IslemTipi.Kontrol => "bg-secondary",
+            _ => "bg-secondary"
         };
     }
 

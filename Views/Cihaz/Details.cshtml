@@ -12,6 +12,10 @@
     <div class="d-flex gap-2">
         @if (Model.DuzenleyebilirMi)
         {
+            <a asp-controller="IslemKaydi" asp-action="Create" asp-route-cihazId="@Model.Id" class="btn btn-success">İşlem Kaydı Ekle</a>
+        }
+        @if (Model.DuzenleyebilirMi)
+        {
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
         }
         <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
@@ -44,7 +48,7 @@
                     <dd class="col-sm-8">@Model.KategoriAdi</dd>
 
                     <dt class="col-sm-4">Durum</dt>
-                    <dd class="col-sm-8"><span class="badge bg-secondary">@Model.Durum</span></dd>
+                    <dd class="col-sm-8"><span class="badge @Model.DurumCssSinifi">@Model.Durum</span></dd>
 
                     <dt class="col-sm-4">Marka</dt>
                     <dd class="col-sm-8">@(Model.Marka ?? "-")</dd>
@@ -237,7 +241,10 @@
         </div>
 
         <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white fw-semibold">İşlem Geçmişi</div>
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">İşlem Geçmişi</span>
+                <a asp-controller="IslemKaydi" asp-action="Index" asp-route-cihazId="@Model.Id" class="btn btn-sm btn-outline-secondary">Tümünü Gör</a>
+            </div>
             <div class="card-body">
                 @if (!Model.IslemKayitlari.Any())
                 {
@@ -249,11 +256,11 @@
                         @foreach (var islem in Model.IslemKayitlari)
                         {
                             <div class="list-group-item px-0">
-                                <div class="d-flex justify-content-between">
-                                    <span class="fw-semibold">@islem.IslemTipi</span>
+                                <div class="d-flex justify-content-between gap-2">
+                                    <span class="badge @islem.IslemTipiCssSinifi">@islem.IslemTipi</span>
                                     <span class="text-muted small">@islem.IslemTarihi.ToString("dd.MM.yyyy HH:mm")</span>
                                 </div>
-                                <div>@islem.Aciklama</div>
+                                <div class="mt-2">@islem.Aciklama</div>
                                 @if (!string.IsNullOrWhiteSpace(islem.Sonuc))
                                 {
                                     <div class="text-muted small">@islem.Sonuc</div>

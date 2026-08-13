@@ -1,0 +1,118 @@
+@model IslemKaydiCreateViewModel
+
+@{
+    ViewData["Title"] = "İşlem Kaydı Ekle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">İşlem Kaydı Ekle</h1>
+        <div class="text-muted small">@Model.CihazKodu - @Model.CihazAdi</div>
+    </div>
+    <a asp-controller="Cihaz" asp-action="Details" asp-route-id="@Model.CihazId" class="btn btn-outline-secondary">Cihaz Detayına Dön</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Cihaz Bilgisi</div>
+            <div class="card-body">
+                <dl class="mb-0">
+                    <dt>Cihaz Kodu</dt>
+                    <dd>@Model.CihazKodu</dd>
+
+                    <dt>Cihaz Adı</dt>
+                    <dd>@Model.CihazAdi</dd>
+
+                    <dt>Kategori</dt>
+                    <dd>@Model.KategoriAdi</dd>
+
+                    <dt>Mevcut Durum</dt>
+                    <dd><span class="badge bg-secondary">@Model.MevcutDurum</span></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">İşlem Bilgileri</div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <input asp-for="CihazId" type="hidden" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="IslemTipi" class="form-label"></label>
+                        <select asp-for="IslemTipi" asp-items="Model.IslemTipiSecenekleri" class="form-select" id="islemTipi"></select>
+                        <span asp-validation-for="IslemTipi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Aciklama" class="form-label"></label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="5" placeholder="Yapılan işlemi, arızayı veya kontrol sonucunu açıklayın."></textarea>
+                        <span asp-validation-for="Aciklama" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Sonuc" class="form-label"></label>
+                        <textarea asp-for="Sonuc" class="form-control" rows="3" placeholder="Varsa işlem sonucu veya ek not girin."></textarea>
+                        <span asp-validation-for="Sonuc" class="text-danger small"></span>
+                    </div>
+
+                    <div class="border rounded p-3 mb-3">
+                        <div class="form-check form-switch mb-3">
+                            <input asp-for="CihazDurumunuGuncelle" class="form-check-input" id="cihazDurumunuGuncelle" />
+                            <label asp-for="CihazDurumunuGuncelle" class="form-check-label"></label>
+                        </div>
+
+                        <div id="yeniDurumAlani">
+                            <label asp-for="YeniDurum" class="form-label"></label>
+                            <select asp-for="YeniDurum" asp-items="Model.DurumSecenekleri" class="form-select" id="yeniDurum">
+                                <option value="">Durum seçiniz</option>
+                            </select>
+                            <span asp-validation-for="YeniDurum" class="text-danger small"></span>
+                            <div class="form-text">Arıza kaydı girildiğinde cihaz durumu otomatik olarak Arızalı seçilir.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-controller="Cihaz" asp-action="Details" asp-route-id="@Model.CihazId" class="btn btn-outline-secondary">İptal</a>
+                        <button type="submit" class="btn btn-primary">İşlem Kaydını Ekle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (() => {
+            const islemTipi = document.getElementById("islemTipi");
+            const durumSwitch = document.getElementById("cihazDurumunuGuncelle");
+            const yeniDurumAlani = document.getElementById("yeniDurumAlani");
+            const yeniDurum = document.getElementById("yeniDurum");
+
+            function durumAlaniniGuncelle() {
+                const arizaKaydiMi = islemTipi.value === "Ariza";
+
+                if (arizaKaydiMi) {
+                    durumSwitch.checked = true;
+                    yeniDurum.value = "Arizali";
+                }
+
+                yeniDurumAlani.classList.toggle("d-none", !durumSwitch.checked);
+                yeniDurum.disabled = !durumSwitch.checked;
+            }
+
+            islemTipi.addEventListener("change", durumAlaniniGuncelle);
+            durumSwitch.addEventListener("change", durumAlaniniGuncelle);
+
+            durumAlaniniGuncelle();
+        })();
+    </script>
+}
