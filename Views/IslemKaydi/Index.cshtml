@@ -16,7 +16,13 @@
             <div class="text-muted small">Cihazlara yapılan arıza, bakım ve kontrol işlemleri</div>
         }
     </div>
-    <a asp-controller="Cihaz" asp-action="Index" class="btn btn-outline-secondary">Cihaz Listesine Dön</a>
+    <div class="d-flex gap-2">
+        @if (Model.CihazId.HasValue)
+        {
+            <a asp-controller="Cihaz" asp-action="Details" asp-route-id="@Model.CihazId" class="btn btn-primary">Cihaz Detayına Dön</a>
+        }
+        <a asp-controller="Cihaz" asp-action="Index" class="btn btn-outline-secondary">Cihaz Listesine Dön</a>
+    </div>
 </div>
 
 <div class="card border-0 shadow-sm mb-3">
@@ -33,7 +39,7 @@
                        name="aramaMetni"
                        value="@Model.AramaMetni"
                        class="form-control"
-                       placeholder="Cihaz kodu, cihaz adı, açıklama veya sonuç ara" />
+                       placeholder="Cihaz kodu, cihaz adı veya açıklama ara" />
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-primary flex-fill">Filtrele</button>
@@ -60,7 +66,7 @@
                             <th>Cihaz</th>
                             <th>İşlem Tipi</th>
                             <th>Açıklama</th>
-                            <th>Sonuç</th>
+                            <th>Durum Değişimi</th>
                             <th>İşlem Yapan</th>
                             <th></th>
                         </tr>
@@ -76,7 +82,18 @@
                                 </td>
                                 <td><span class="badge @islem.IslemTipiCssSinifi">@islem.IslemTipi</span></td>
                                 <td class="log-description">@islem.Aciklama</td>
-                                <td class="log-description">@(islem.Sonuc ?? "-")</td>
+                                <td>
+                                    @if (islem.DurumDegistiMi)
+                                    {
+                                        <span class="text-muted small">@islem.OncekiDurum</span>
+                                        <span class="mx-1">&rarr;</span>
+                                        <span class="fw-semibold">@islem.SonrakiDurum</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
                                 <td>@islem.IslemYapanKullaniciAdi</td>
                                 <td class="text-end">
                                     <a asp-controller="Cihaz" asp-action="Details" asp-route-id="@islem.CihazId" class="btn btn-sm btn-outline-primary">Cihazı Aç</a>

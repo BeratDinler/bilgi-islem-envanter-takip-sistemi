@@ -86,7 +86,11 @@ public class IslemKaydiOzetViewModel
 
     public string Aciklama { get; set; } = string.Empty;
 
-    public string? Sonuc { get; set; }
+    public bool DurumDegistiMi { get; set; }
+
+    public string? OncekiDurum { get; set; }
+
+    public string? SonrakiDurum { get; set; }
 
     public string IslemYapanKullaniciAdi { get; set; } = string.Empty;
 

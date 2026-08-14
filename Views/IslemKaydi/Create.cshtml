@@ -51,14 +51,8 @@
 
                     <div class="mb-3">
                         <label asp-for="Aciklama" class="form-label"></label>
-                        <textarea asp-for="Aciklama" class="form-control" rows="5" placeholder="Yapılan işlemi, arızayı veya kontrol sonucunu açıklayın."></textarea>
+                        <textarea asp-for="Aciklama" class="form-control" rows="5" placeholder="Arıza bildirimi, yapılan bakım/onarım veya kontrol notunu yazın."></textarea>
                         <span asp-validation-for="Aciklama" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Sonuc" class="form-label"></label>
-                        <textarea asp-for="Sonuc" class="form-control" rows="3" placeholder="Varsa işlem sonucu veya ek not girin."></textarea>
-                        <span asp-validation-for="Sonuc" class="text-danger small"></span>
                     </div>
 
                     <div class="border rounded p-3 mb-3">
@@ -73,7 +67,7 @@
                                 <option value="">Durum seçiniz</option>
                             </select>
                             <span asp-validation-for="YeniDurum" class="text-danger small"></span>
-                            <div class="form-text">Arıza kaydı girildiğinde cihaz durumu otomatik olarak Arızalı seçilir.</div>
+                            <div class="form-text">Arıza bildirimi cihazı Arızalı yapar. Cihaz onarıldıysa işlem tipini Bakım / Onarım seçip durumu Aktif yapabilirsiniz.</div>
                         </div>
                     </div>
 

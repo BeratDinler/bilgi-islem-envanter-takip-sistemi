@@ -26,10 +26,6 @@ public class IslemKaydiCreateViewModel : IValidatableObject
     [Display(Name = "Açıklama")]
     public string Aciklama { get; set; } = string.Empty;
 
-    [StringLength(500, ErrorMessage = "Sonuç en fazla 500 karakter olabilir.")]
-    [Display(Name = "Sonuç")]
-    public string? Sonuc { get; set; }
-
     [Display(Name = "Cihaz durumunu güncelle")]
     public bool CihazDurumunuGuncelle { get; set; }
 
@@ -47,7 +43,7 @@ public class IslemKaydiCreateViewModel : IValidatableObject
             if (!CihazDurumunuGuncelle || YeniDurum != CihazDurumu.Arizali)
             {
                 yield return new ValidationResult(
-                    "Arıza kaydında cihaz durumu Arızalı olarak güncellenmelidir.",
+                    "Arıza bildirimi girildiğinde cihaz durumu Arızalı olarak güncellenmelidir.",
                     new[] { nameof(YeniDurum) });
             }
         }

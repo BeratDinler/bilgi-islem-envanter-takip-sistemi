@@ -40,8 +40,7 @@ public class IslemKaydiController : Controller
             sorgu = sorgu.Where(i =>
                 i.Cihaz.CihazKodu.Contains(temizAramaMetni) ||
                 i.Cihaz.CihazAdi.Contains(temizAramaMetni) ||
-                i.Aciklama.Contains(temizAramaMetni) ||
-                (i.Sonuc != null && i.Sonuc.Contains(temizAramaMetni)));
+                i.Aciklama.Contains(temizAramaMetni));
         }
 
         var cihazBaslik = cihazId.HasValue
@@ -68,7 +67,9 @@ public class IslemKaydiController : Controller
                     IslemTipi = IslemTipiEtiketi(i.IslemTipi),
                     IslemTipiCssSinifi = IslemTipiCssSinifi(i.IslemTipi),
                     Aciklama = i.Aciklama,
-                    Sonuc = i.Sonuc,
+                    DurumDegistiMi = i.OncekiDurum.HasValue && i.SonrakiDurum.HasValue,
+                    OncekiDurum = i.OncekiDurum.HasValue ? DurumEtiketi(i.OncekiDurum.Value) : null,
+                    SonrakiDurum = i.SonrakiDurum.HasValue ? DurumEtiketi(i.SonrakiDurum.Value) : null,
                     IslemYapanKullaniciAdi = i.IslemYapanKullanici.AdSoyad,
                     IslemTarihi = i.IslemTarihi
                 })
@@ -141,7 +142,9 @@ public class IslemKaydiController : Controller
         }
 
         var eskiDurum = cihaz.Durum;
-        var sonucMetni = SonucMetniniHazirla(model.Sonuc, eskiDurum, model.YeniDurum);
+        var durumGercektenDegistiMi = model.CihazDurumunuGuncelle &&
+            model.YeniDurum.HasValue &&
+            model.YeniDurum.Value != eskiDurum;
 
         var islemKaydi = new IslemKaydi
         {
@@ -149,7 +152,8 @@ public class IslemKaydiController : Controller
             IslemYapanKullaniciId = OturumKullaniciIdGetir(),
             IslemTipi = model.IslemTipi,
             Aciklama = model.Aciklama.Trim(),
-            Sonuc = sonucMetni,
+            OncekiDurum = durumGercektenDegistiMi ? eskiDurum : null,
+            SonrakiDurum = durumGercektenDegistiMi ? model.YeniDurum : null,
             IslemTarihi = DateTime.Now
         };
 
@@ -202,31 +206,12 @@ public class IslemKaydiController : Controller
         return User.IsInRole(KullaniciRolu.Admin.ToString());
     }
 
-    private static string? BosIseNull(string? deger)
-    {
-        return string.IsNullOrWhiteSpace(deger) ? null : deger.Trim();
-    }
-
-    private static string? SonucMetniniHazirla(string? sonuc, CihazDurumu eskiDurum, CihazDurumu? yeniDurum)
-    {
-        var temizSonuc = BosIseNull(sonuc);
-        if (!yeniDurum.HasValue || yeniDurum.Value == eskiDurum)
-        {
-            return temizSonuc;
-        }
-
-        var durumNotu = $"Cihaz durumu {DurumEtiketi(eskiDurum)} durumundan {DurumEtiketi(yeniDurum.Value)} durumuna güncellendi.";
-        return temizSonuc == null
-            ? durumNotu
-            : $"{temizSonuc} {durumNotu}";
-    }
-
     private static List<SelectListItem> IslemTipiSecenekleriniGetir()
     {
         return new List<SelectListItem>
         {
-            new("Arıza", IslemTipi.Ariza.ToString()),
-            new("Bakım", IslemTipi.Bakim.ToString()),
+            new("Arıza Bildirimi", IslemTipi.Ariza.ToString()),
+            new("Bakım / Onarım", IslemTipi.Bakim.ToString()),
             new("Parça Değişimi", IslemTipi.ParcaDegisimi.ToString()),
             new("Yazılım Kurulumu", IslemTipi.YazilimKurulumu.ToString()),
             new("Kontrol", IslemTipi.Kontrol.ToString())
@@ -260,8 +245,8 @@ public class IslemKaydiController : Controller
     {
         return islemTipi switch
         {
-            IslemTipi.Ariza => "Arıza",
-            IslemTipi.Bakim => "Bakım",
+            IslemTipi.Ariza => "Arıza Bildirimi",
+            IslemTipi.Bakim => "Bakım / Onarım",
             IslemTipi.ParcaDegisimi => "Parça Değişimi",
             IslemTipi.YazilimKurulumu => "Yazılım Kurulumu",
             IslemTipi.Kontrol => "Kontrol",

@@ -150,9 +150,13 @@ namespace BilgiIslemEnvanterV2.Migrations
                     b.Property<int>("IslemYapanKullaniciId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Sonuc")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                    b.Property<string>("OncekiDurum")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("SonrakiDurum")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
 

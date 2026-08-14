@@ -24,8 +24,11 @@ public class IslemKaydi
     [StringLength(1000)]
     public string Aciklama { get; set; } = string.Empty;
 
-    [StringLength(500)]
-    public string? Sonuc { get; set; }
+    // Cihaz durumu bu işlem sırasında değiştiyse eski ve yeni durum burada tutulur.
+    // Böylece durum geçmişi serbest metne gömülmez, sistem tarafından okunabilir kalır.
+    public CihazDurumu? OncekiDurum { get; set; }
+
+    public CihazDurumu? SonrakiDurum { get; set; }
 
     public DateTime IslemTarihi { get; set; } = DateTime.Now;
 }

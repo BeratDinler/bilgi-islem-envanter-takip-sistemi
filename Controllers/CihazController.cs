@@ -155,7 +155,9 @@ public class CihazController : Controller
                     IslemTipi = IslemTipiEtiketi(i.IslemTipi),
                     IslemTipiCssSinifi = IslemTipiCssSinifi(i.IslemTipi),
                     Aciklama = i.Aciklama,
-                    Sonuc = i.Sonuc,
+                    DurumDegistiMi = i.OncekiDurum.HasValue && i.SonrakiDurum.HasValue,
+                    OncekiDurum = i.OncekiDurum.HasValue ? DurumEtiketi(i.OncekiDurum.Value) : null,
+                    SonrakiDurum = i.SonrakiDurum.HasValue ? DurumEtiketi(i.SonrakiDurum.Value) : null,
                     IslemYapanKullaniciAdi = i.IslemYapanKullanici.AdSoyad,
                     IslemTarihi = i.IslemTarihi
                 })
@@ -760,8 +762,8 @@ public class CihazController : Controller
     {
         return islemTipi switch
         {
-            IslemTipi.Ariza => "Arıza",
-            IslemTipi.Bakim => "Bakım",
+            IslemTipi.Ariza => "Arıza Bildirimi",
+            IslemTipi.Bakim => "Bakım / Onarım",
             IslemTipi.ParcaDegisimi => "Parça Değişimi",
             IslemTipi.YazilimKurulumu => "Yazılım Kurulumu",
             IslemTipi.Kontrol => "Kontrol",

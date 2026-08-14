@@ -261,9 +261,14 @@
                                     <span class="text-muted small">@islem.IslemTarihi.ToString("dd.MM.yyyy HH:mm")</span>
                                 </div>
                                 <div class="mt-2">@islem.Aciklama</div>
-                                @if (!string.IsNullOrWhiteSpace(islem.Sonuc))
+                                @if (islem.DurumDegistiMi)
                                 {
-                                    <div class="text-muted small">@islem.Sonuc</div>
+                                    <div class="text-muted small">
+                                        Durum değişimi:
+                                        <span>@islem.OncekiDurum</span>
+                                        <span>&rarr;</span>
+                                        <span>@islem.SonrakiDurum</span>
+                                    </div>
                                 }
                                 <div class="text-muted small">@islem.IslemYapanKullaniciAdi</div>
                             </div>

@@ -79,6 +79,8 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<IslemKaydi>(entity =>
         {
             entity.Property(i => i.IslemTipi).HasConversion<string>().HasMaxLength(30);
+            entity.Property(i => i.OncekiDurum).HasConversion<string>().HasMaxLength(20);
+            entity.Property(i => i.SonrakiDurum).HasConversion<string>().HasMaxLength(20);
 
             // İşlem kayıtları silinince cihazın ya da kullanıcının yanlışlıkla silinmesini istemiyorum.
             // Bu yüzden ilişkilerde silme davranışını Restrict olarak belirledim.
