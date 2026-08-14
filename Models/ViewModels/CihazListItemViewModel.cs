@@ -22,5 +22,4 @@ public class CihazListItemViewModel
 
     public string? UstCihazAdi { get; set; }
 
-    public bool DuzenleyebilirMi { get; set; }
 }

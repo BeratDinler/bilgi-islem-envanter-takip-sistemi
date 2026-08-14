@@ -118,13 +118,7 @@
                             <td>@(cihaz.UstCihazAdi ?? "-")</td>
                             <td>@cihaz.EkleyenKullaniciAdi</td>
                             <td class="text-end">
-                                <div class="btn-group btn-group-sm">
-                                    <a asp-action="Details" asp-route-id="@cihaz.Id" class="btn btn-outline-primary">Detay</a>
-                                    @if (cihaz.DuzenleyebilirMi)
-                                    {
-                                        <a asp-action="Edit" asp-route-id="@cihaz.Id" class="btn btn-outline-secondary">Düzenle</a>
-                                    }
-                                </div>
+                                <a asp-action="Details" asp-route-id="@cihaz.Id" class="btn btn-sm btn-outline-primary">Detay</a>
                             </td>
                         </tr>
                     }

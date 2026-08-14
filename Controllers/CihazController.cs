@@ -59,9 +59,6 @@ public class CihazController : Controller
             sorgu = sorgu.Where(c => c.Durum == durum.Value);
         }
 
-        var kullaniciId = OturumKullaniciIdGetir();
-        var adminMi = AdminMi();
-
         var model = new CihazIndexViewModel
         {
             AramaMetni = aramaMetni,
@@ -86,8 +83,7 @@ public class CihazController : Controller
                     GarantiVarMi = c.GarantiVarMi,
                     GarantiBitisTarihi = c.GarantiBitisTarihi,
                     EkleyenKullaniciAdi = c.EkleyenKullanici.AdSoyad,
-                    UstCihazAdi = c.UstCihaz != null ? c.UstCihaz.CihazAdi : null,
-                    DuzenleyebilirMi = adminMi || c.EkleyenKullaniciId == kullaniciId
+                    UstCihazAdi = c.UstCihaz != null ? c.UstCihaz.CihazAdi : null
                 })
                 .ToListAsync()
         };
@@ -762,11 +758,10 @@ public class CihazController : Controller
     {
         return islemTipi switch
         {
-            IslemTipi.Ariza => "Arıza Bildirimi",
-            IslemTipi.Bakim => "Bakım / Onarım",
-            IslemTipi.ParcaDegisimi => "Parça Değişimi",
-            IslemTipi.YazilimKurulumu => "Yazılım Kurulumu",
-            IslemTipi.Kontrol => "Kontrol",
+            IslemTipi.ArizaKaydi => "Arıza Kaydı",
+            IslemTipi.PeriyodikBakim => "Periyodik Bakım",
+            IslemTipi.ParcaDegisimiYukseltme => "Parça Değişimi / Yükseltme",
+            IslemTipi.FormatYazilimKurulumu => "Format / Yazılım Kurulumu",
             _ => islemTipi.ToString()
         };
     }
@@ -775,11 +770,10 @@ public class CihazController : Controller
     {
         return islemTipi switch
         {
-            IslemTipi.Ariza => "bg-danger",
-            IslemTipi.Bakim => "bg-success",
-            IslemTipi.ParcaDegisimi => "bg-warning text-dark",
-            IslemTipi.YazilimKurulumu => "bg-primary",
-            IslemTipi.Kontrol => "bg-secondary",
+            IslemTipi.ArizaKaydi => "bg-danger",
+            IslemTipi.PeriyodikBakim => "bg-success",
+            IslemTipi.ParcaDegisimiYukseltme => "bg-warning text-dark",
+            IslemTipi.FormatYazilimKurulumu => "bg-primary",
             _ => "bg-secondary"
         };
     }

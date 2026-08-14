@@ -13,7 +13,7 @@
         }
         else
         {
-            <div class="text-muted small">Cihazlara yapılan arıza, bakım ve kontrol işlemleri</div>
+            <div class="text-muted small">Cihazlara yapılan arıza, bakım, parça ve yazılım işlemleri</div>
         }
     </div>
     <div class="d-flex gap-2">
@@ -21,7 +21,10 @@
         {
             <a asp-controller="Cihaz" asp-action="Details" asp-route-id="@Model.CihazId" class="btn btn-primary">Cihaz Detayına Dön</a>
         }
-        <a asp-controller="Cihaz" asp-action="Index" class="btn btn-outline-secondary">Cihaz Listesine Dön</a>
+        else
+        {
+            <a asp-controller="Cihaz" asp-action="Index" class="btn btn-outline-secondary">Cihaz Listesine Dön</a>
+        }
     </div>
 </div>
 
@@ -43,7 +46,14 @@
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-primary flex-fill">Filtrele</button>
-                <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+                @if (Model.CihazId.HasValue)
+                {
+                    <a asp-action="Index" asp-route-cihazId="@Model.CihazId" class="btn btn-outline-secondary">Temizle</a>
+                }
+                else
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+                }
             </div>
         </form>
     </div>

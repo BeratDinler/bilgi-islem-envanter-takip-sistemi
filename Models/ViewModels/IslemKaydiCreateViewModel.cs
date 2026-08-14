@@ -18,8 +18,9 @@ public class IslemKaydiCreateViewModel : IValidatableObject
 
     public string MevcutDurum { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "İşlem tipi seçilmelidir.")]
     [Display(Name = "İşlem Tipi")]
-    public IslemTipi IslemTipi { get; set; } = IslemTipi.Kontrol;
+    public IslemTipi? IslemTipi { get; set; }
 
     [Required(ErrorMessage = "İşlem açıklaması zorunludur.")]
     [StringLength(1000, ErrorMessage = "Açıklama en fazla 1000 karakter olabilir.")]
@@ -38,16 +39,6 @@ public class IslemKaydiCreateViewModel : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (IslemTipi == IslemTipi.Ariza)
-        {
-            if (!CihazDurumunuGuncelle || YeniDurum != CihazDurumu.Arizali)
-            {
-                yield return new ValidationResult(
-                    "Arıza bildirimi girildiğinde cihaz durumu Arızalı olarak güncellenmelidir.",
-                    new[] { nameof(YeniDurum) });
-            }
-        }
-
         if (CihazDurumunuGuncelle && YeniDurum == null)
         {
             yield return new ValidationResult(

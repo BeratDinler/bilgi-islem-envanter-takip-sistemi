@@ -2,9 +2,8 @@ namespace BilgiIslemEnvanterV2.Models.Enums;
 
 public enum IslemTipi
 {
-    Ariza = 1,
-    Bakim = 2,
-    ParcaDegisimi = 3,
-    YazilimKurulumu = 4,
-    Kontrol = 5
+    ArizaKaydi = 1,
+    PeriyodikBakim = 2,
+    ParcaDegisimiYukseltme = 3,
+    FormatYazilimKurulumu = 4
 }

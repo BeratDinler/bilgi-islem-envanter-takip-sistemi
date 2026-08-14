@@ -104,7 +104,6 @@ public class IslemKaydiController : Controller
             CihazAdi = cihaz.CihazAdi,
             KategoriAdi = cihaz.Kategori.Ad,
             MevcutDurum = DurumEtiketi(cihaz.Durum),
-            IslemTipi = IslemTipi.Kontrol,
             CihazDurumunuGuncelle = false
         };
 
@@ -130,7 +129,12 @@ public class IslemKaydiController : Controller
             return Forbid();
         }
 
-        if (!model.CihazDurumunuGuncelle)
+        if (model.IslemTipi == IslemTipi.ArizaKaydi)
+        {
+            model.CihazDurumunuGuncelle = true;
+            model.YeniDurum = CihazDurumu.Arizali;
+        }
+        else if (!model.CihazDurumunuGuncelle)
         {
             model.YeniDurum = null;
         }
@@ -150,7 +154,7 @@ public class IslemKaydiController : Controller
         {
             CihazId = cihaz.Id,
             IslemYapanKullaniciId = OturumKullaniciIdGetir(),
-            IslemTipi = model.IslemTipi,
+            IslemTipi = model.IslemTipi!.Value,
             Aciklama = model.Aciklama.Trim(),
             OncekiDurum = durumGercektenDegistiMi ? eskiDurum : null,
             SonrakiDurum = durumGercektenDegistiMi ? model.YeniDurum : null,
@@ -210,11 +214,10 @@ public class IslemKaydiController : Controller
     {
         return new List<SelectListItem>
         {
-            new("Arıza Bildirimi", IslemTipi.Ariza.ToString()),
-            new("Bakım / Onarım", IslemTipi.Bakim.ToString()),
-            new("Parça Değişimi", IslemTipi.ParcaDegisimi.ToString()),
-            new("Yazılım Kurulumu", IslemTipi.YazilimKurulumu.ToString()),
-            new("Kontrol", IslemTipi.Kontrol.ToString())
+            new("Arıza Kaydı", IslemTipi.ArizaKaydi.ToString()),
+            new("Periyodik Bakım", IslemTipi.PeriyodikBakim.ToString()),
+            new("Parça Değişimi / Yükseltme", IslemTipi.ParcaDegisimiYukseltme.ToString()),
+            new("Format / Yazılım Kurulumu", IslemTipi.FormatYazilimKurulumu.ToString())
         };
     }
 
@@ -245,11 +248,10 @@ public class IslemKaydiController : Controller
     {
         return islemTipi switch
         {
-            IslemTipi.Ariza => "Arıza Bildirimi",
-            IslemTipi.Bakim => "Bakım / Onarım",
-            IslemTipi.ParcaDegisimi => "Parça Değişimi",
-            IslemTipi.YazilimKurulumu => "Yazılım Kurulumu",
-            IslemTipi.Kontrol => "Kontrol",
+            IslemTipi.ArizaKaydi => "Arıza Kaydı",
+            IslemTipi.PeriyodikBakim => "Periyodik Bakım",
+            IslemTipi.ParcaDegisimiYukseltme => "Parça Değişimi / Yükseltme",
+            IslemTipi.FormatYazilimKurulumu => "Format / Yazılım Kurulumu",
             _ => islemTipi.ToString()
         };
     }
@@ -258,11 +260,10 @@ public class IslemKaydiController : Controller
     {
         return islemTipi switch
         {
-            IslemTipi.Ariza => "bg-danger",
-            IslemTipi.Bakim => "bg-success",
-            IslemTipi.ParcaDegisimi => "bg-warning text-dark",
-            IslemTipi.YazilimKurulumu => "bg-primary",
-            IslemTipi.Kontrol => "bg-secondary",
+            IslemTipi.ArizaKaydi => "bg-danger",
+            IslemTipi.PeriyodikBakim => "bg-success",
+            IslemTipi.ParcaDegisimiYukseltme => "bg-warning text-dark",
+            IslemTipi.FormatYazilimKurulumu => "bg-primary",
             _ => "bg-secondary"
         };
     }

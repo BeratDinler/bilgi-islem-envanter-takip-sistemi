@@ -45,13 +45,15 @@
 
                     <div class="mb-3">
                         <label asp-for="IslemTipi" class="form-label"></label>
-                        <select asp-for="IslemTipi" asp-items="Model.IslemTipiSecenekleri" class="form-select" id="islemTipi"></select>
+                        <select asp-for="IslemTipi" asp-items="Model.IslemTipiSecenekleri" class="form-select" id="islemTipi">
+                            <option value="">İşlem tipi seçiniz</option>
+                        </select>
                         <span asp-validation-for="IslemTipi" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="Aciklama" class="form-label"></label>
-                        <textarea asp-for="Aciklama" class="form-control" rows="5" placeholder="Arıza bildirimi, yapılan bakım/onarım veya kontrol notunu yazın."></textarea>
+                        <textarea asp-for="Aciklama" class="form-control" rows="5" placeholder="Arıza, bakım, parça değişimi veya yazılım işlemini açıklayın."></textarea>
                         <span asp-validation-for="Aciklama" class="text-danger small"></span>
                     </div>
 
@@ -67,7 +69,7 @@
                                 <option value="">Durum seçiniz</option>
                             </select>
                             <span asp-validation-for="YeniDurum" class="text-danger small"></span>
-                            <div class="form-text">Arıza bildirimi cihazı Arızalı yapar. Cihaz onarıldıysa işlem tipini Bakım / Onarım seçip durumu Aktif yapabilirsiniz.</div>
+                            <div class="form-text">Arıza kaydı cihazı otomatik olarak Arızalı yapar. Cihaz düzeldiyse ilgili bakım, parça veya yazılım işlemiyle durumu Aktif yapabilirsiniz.</div>
                         </div>
                     </div>
 
@@ -92,7 +94,7 @@
             const yeniDurum = document.getElementById("yeniDurum");
 
             function durumAlaniniGuncelle() {
-                const arizaKaydiMi = islemTipi.value === "Ariza";
+                const arizaKaydiMi = islemTipi.value === "ArizaKaydi";
 
                 if (arizaKaydiMi) {
                     durumSwitch.checked = true;
@@ -105,6 +107,7 @@
 
             islemTipi.addEventListener("change", durumAlaniniGuncelle);
             durumSwitch.addEventListener("change", durumAlaniniGuncelle);
+            yeniDurum.addEventListener("change", durumAlaniniGuncelle);
 
             durumAlaniniGuncelle();
         })();
