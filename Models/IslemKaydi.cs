@@ -13,7 +13,7 @@ public class IslemKaydi
     public Cihaz Cihaz { get; set; } = null!;
 
     // İşlemi yapan kişi, cihazı ekleyen kişiyle aynı olmak zorunda değildir.
-    // Başkasının cihazında işlem yapma kısmı ileride izin/onay sistemiyle kontrol edilecek.
+    // Admin tüm cihazlarda, personel ise kendi eklediği cihazlarda işlem kaydı açabilir.
     public int IslemYapanKullaniciId { get; set; }
 
     public Kullanici IslemYapanKullanici { get; set; } = null!;

@@ -1,6 +1,5 @@
-using System.Globalization;
-using System.Security.Claims;
 using BilgiIslemEnvanterV2.Data;
+using BilgiIslemEnvanterV2.Helpers;
 using BilgiIslemEnvanterV2.Models;
 using BilgiIslemEnvanterV2.Models.Enums;
 using BilgiIslemEnvanterV2.Models.ViewModels;
@@ -17,11 +16,16 @@ public class CihazController : Controller
 {
     private readonly AppDbContext _context;
     private readonly ICihazKodService _cihazKodService;
+    private readonly ITeknikOzellikService _teknikOzellikService;
 
-    public CihazController(AppDbContext context, ICihazKodService cihazKodService)
+    public CihazController(
+        AppDbContext context,
+        ICihazKodService cihazKodService,
+        ITeknikOzellikService teknikOzellikService)
     {
         _context = context;
         _cihazKodService = cihazKodService;
+        _teknikOzellikService = teknikOzellikService;
     }
 
     public async Task<IActionResult> Index(string? aramaMetni, int? kategoriId, CihazDurumu? durum)
@@ -69,7 +73,7 @@ public class CihazController : Controller
             ArizaliCihazSayisi = DurumSayisiniGetir(durumSayilari, CihazDurumu.Arizali),
             DepodakiCihazSayisi = DurumSayisiniGetir(durumSayilari, CihazDurumu.Depoda),
             KategoriSecenekleri = await KategoriSecenekleriniGetirAsync(),
-            DurumSecenekleri = DurumSecenekleriniGetir(),
+            DurumSecenekleri = EnumGorunumYardimcisi.CihazDurumSecenekleri(),
             Cihazlar = await sorgu
                 .OrderByDescending(c => c.OlusturulmaTarihi)
                 .Select(c => new CihazListItemViewModel
@@ -78,8 +82,8 @@ public class CihazController : Controller
                     CihazKodu = c.CihazKodu,
                     CihazAdi = c.CihazAdi,
                     KategoriAdi = c.Kategori.Ad,
-                    Durum = DurumEtiketi(c.Durum),
-                    DurumCssSinifi = DurumCssSinifi(c.Durum),
+                    Durum = EnumGorunumYardimcisi.CihazDurumEtiketi(c.Durum),
+                    DurumCssSinifi = EnumGorunumYardimcisi.CihazDurumCssSinifi(c.Durum),
                     GarantiVarMi = c.GarantiVarMi,
                     GarantiBitisTarihi = c.GarantiBitisTarihi,
                     EkleyenKullaniciAdi = c.EkleyenKullanici.AdSoyad,
@@ -111,7 +115,7 @@ public class CihazController : Controller
             return NotFound();
         }
 
-        var teknikOzellikler = await TeknikOzellikleriHazirlaAsync(cihaz.Id, cihaz.KategoriId);
+        var teknikOzellikler = await _teknikOzellikService.DegerleriHazirlaAsync(cihaz.Id, cihaz.KategoriId);
 
         var model = new CihazDetayViewModel
         {
@@ -119,8 +123,8 @@ public class CihazController : Controller
             CihazKodu = cihaz.CihazKodu,
             CihazAdi = cihaz.CihazAdi,
             KategoriAdi = cihaz.Kategori.Ad,
-            Durum = DurumEtiketi(cihaz.Durum),
-            DurumCssSinifi = DurumCssSinifi(cihaz.Durum),
+            Durum = EnumGorunumYardimcisi.CihazDurumEtiketi(cihaz.Durum),
+            DurumCssSinifi = EnumGorunumYardimcisi.CihazDurumCssSinifi(cihaz.Durum),
             Marka = cihaz.Marka,
             ModelAdi = cihaz.ModelAdi,
             SeriNo = cihaz.SeriNo,
@@ -148,12 +152,12 @@ public class CihazController : Controller
                 .OrderByDescending(i => i.IslemTarihi)
                 .Select(i => new IslemKaydiOzetViewModel
                 {
-                    IslemTipi = IslemTipiEtiketi(i.IslemTipi),
-                    IslemTipiCssSinifi = IslemTipiCssSinifi(i.IslemTipi),
+                    IslemTipi = EnumGorunumYardimcisi.IslemTipiEtiketi(i.IslemTipi),
+                    IslemTipiCssSinifi = EnumGorunumYardimcisi.IslemTipiCssSinifi(i.IslemTipi),
                     Aciklama = i.Aciklama,
                     DurumDegistiMi = i.OncekiDurum.HasValue && i.SonrakiDurum.HasValue,
-                    OncekiDurum = i.OncekiDurum.HasValue ? DurumEtiketi(i.OncekiDurum.Value) : null,
-                    SonrakiDurum = i.SonrakiDurum.HasValue ? DurumEtiketi(i.SonrakiDurum.Value) : null,
+                    OncekiDurum = i.OncekiDurum.HasValue ? EnumGorunumYardimcisi.CihazDurumEtiketi(i.OncekiDurum.Value) : null,
+                    SonrakiDurum = i.SonrakiDurum.HasValue ? EnumGorunumYardimcisi.CihazDurumEtiketi(i.SonrakiDurum.Value) : null,
                     IslemYapanKullaniciAdi = i.IslemYapanKullanici.AdSoyad,
                     IslemTarihi = i.IslemTarihi
                 })
@@ -188,7 +192,7 @@ public class CihazController : Controller
             return View(model);
         }
 
-        var kullaniciId = OturumKullaniciIdGetir();
+        var kullaniciId = User.KullaniciIdGetir();
         var cihazKodu = await _cihazKodService.YeniKodOlusturAsync(model.KategoriId);
 
         var cihaz = new Cihaz
@@ -377,66 +381,12 @@ public class CihazController : Controller
             return NotFound();
         }
 
-        var tanimlar = await _context.KategoriTeknikOzellikTanimlari
-            .Include(t => t.Secenekler)
-            .Where(t => t.KategoriId == cihaz.KategoriId && t.AktifMi)
-            .OrderBy(t => t.SiraNo)
-            .ToListAsync();
-
-        var dogrulanmisDegerler = new Dictionary<int, string?>();
-        foreach (var tanim in tanimlar)
+        var kaydetSonucu = await _teknikOzellikService.KaydetAsync(model, cihaz.KategoriId);
+        if (!kaydetSonucu.Basarili)
         {
-            var gelenDeger = model.TeknikOzellikler
-                .FirstOrDefault(t => t.TanimId == tanim.Id)
-                ?.Deger;
-
-            var dogrulamaSonucu = TeknikOzellikDegeriniDogrula(tanim, gelenDeger);
-            if (!dogrulamaSonucu.Gecerli)
-            {
-                TempData["HataMesaji"] = dogrulamaSonucu.HataMesaji;
-                return RedirectToAction(nameof(Details), new { id = cihaz.Id });
-            }
-
-            dogrulanmisDegerler[tanim.Id] = dogrulamaSonucu.Deger;
+            TempData["HataMesaji"] = kaydetSonucu.HataMesaji;
+            return RedirectToAction(nameof(Details), new { id = cihaz.Id });
         }
-
-        var tanimIdleri = tanimlar.Select(t => t.Id).ToList();
-        var mevcutDegerler = await _context.CihazTeknikOzellikDegerleri
-            .Where(d => d.CihazId == cihaz.Id && tanimIdleri.Contains(d.KategoriTeknikOzellikTanimiId))
-            .ToDictionaryAsync(d => d.KategoriTeknikOzellikTanimiId);
-
-        foreach (var tanim in tanimlar)
-        {
-            var temizDeger = dogrulanmisDegerler[tanim.Id];
-            mevcutDegerler.TryGetValue(tanim.Id, out var mevcutDeger);
-
-            if (temizDeger == null)
-            {
-                if (mevcutDeger != null)
-                {
-                    _context.CihazTeknikOzellikDegerleri.Remove(mevcutDeger);
-                }
-
-                continue;
-            }
-
-            if (mevcutDeger != null)
-            {
-                mevcutDeger.Deger = temizDeger;
-                mevcutDeger.GuncellenmeTarihi = DateTime.Now;
-                continue;
-            }
-
-            _context.CihazTeknikOzellikDegerleri.Add(new CihazTeknikOzellikDegeri
-            {
-                CihazId = cihaz.Id,
-                KategoriTeknikOzellikTanimiId = tanim.Id,
-                Deger = temizDeger,
-                GuncellenmeTarihi = DateTime.Now
-            });
-        }
-
-        await _context.SaveChangesAsync();
         TempData["BasariMesaji"] = "Teknik özellikler güncellendi.";
 
         return RedirectToAction(nameof(Details), new { id = cihaz.Id });
@@ -446,7 +396,7 @@ public class CihazController : Controller
     {
         model.KategoriSecenekleri = await KategoriSecenekleriniGetirAsync();
         model.KategoriIliskiKurallari = await KategoriIliskiKurallariniGetirAsync();
-        model.DurumSecenekleri = DurumSecenekleriniGetir();
+        model.DurumSecenekleri = EnumGorunumYardimcisi.CihazDurumSecenekleri();
     }
 
     private void CihazEditModeliniTamamla(CihazEditViewModel model, Cihaz? cihaz = null)
@@ -460,18 +410,7 @@ public class CihazController : Controller
             model.UstCihazBilgisi = UstCihazBilgisiGetir(cihaz.UstCihaz);
         }
 
-        model.DurumSecenekleri = DurumSecenekleriniGetir();
-    }
-
-    private static List<SelectListItem> DurumSecenekleriniGetir()
-    {
-        return new List<SelectListItem>
-        {
-            new("Aktif", CihazDurumu.Aktif.ToString()),
-            new("Depoda", CihazDurumu.Depoda.ToString()),
-            new("Arızalı", CihazDurumu.Arizali.ToString()),
-            new("Hurda", CihazDurumu.Hurda.ToString())
-        };
+        model.DurumSecenekleri = EnumGorunumYardimcisi.CihazDurumSecenekleri();
     }
 
     private async Task<List<SelectListItem>> KategoriSecenekleriniGetirAsync()
@@ -497,112 +436,6 @@ public class CihazController : Controller
                 UstCihazaBaglanabilirMi = k.UstCihazaBaglanabilirMi
             })
             .ToListAsync();
-    }
-
-    private async Task<List<TeknikOzellikDegerViewModel>> TeknikOzellikleriHazirlaAsync(int cihazId, int kategoriId)
-    {
-        var tanimlar = await _context.KategoriTeknikOzellikTanimlari
-            .AsNoTracking()
-            .Include(t => t.Secenekler)
-            .Where(t => t.KategoriId == kategoriId && t.AktifMi)
-            .OrderBy(t => t.SiraNo)
-            .ThenBy(t => t.AlanAdi)
-            .ToListAsync();
-
-        var tanimIdleri = tanimlar.Select(t => t.Id).ToList();
-        var degerler = await _context.CihazTeknikOzellikDegerleri
-            .AsNoTracking()
-            .Where(d => d.CihazId == cihazId && tanimIdleri.Contains(d.KategoriTeknikOzellikTanimiId))
-            .ToDictionaryAsync(d => d.KategoriTeknikOzellikTanimiId, d => d.Deger);
-
-        return tanimlar
-            .Select(t => new TeknikOzellikDegerViewModel
-            {
-                TanimId = t.Id,
-                AlanAdi = t.AlanAdi,
-                YardimciMetin = t.YardimciMetin,
-                AlanTipi = t.AlanTipi,
-                Birim = t.Birim,
-                Deger = degerler.TryGetValue(t.Id, out var deger) ? deger : null,
-                ZorunluMu = t.ZorunluMu,
-                Secenekler = t.Secenekler
-                    .Where(s => s.AktifMi)
-                    .OrderBy(s => s.SiraNo)
-                    .Select(s => new TeknikOzellikSecenekViewModel { Deger = s.Deger })
-                    .ToList()
-            })
-            .ToList();
-    }
-
-    private static TeknikOzellikDogrulamaSonucu TeknikOzellikDegeriniDogrula(
-        KategoriTeknikOzellikTanimi tanim,
-        string? gelenDeger)
-    {
-        var temizDeger = BosIseNull(gelenDeger);
-        if (temizDeger == null)
-        {
-            return TeknikOzellikDogrulamaSonucu.Basarili(null);
-        }
-
-        return tanim.AlanTipi switch
-        {
-            TeknikOzellikAlanTipi.Metin => TeknikOzellikDogrulamaSonucu.Basarili(temizDeger),
-            TeknikOzellikAlanTipi.Sayi => SayiDegeriniDogrula(tanim, temizDeger),
-            TeknikOzellikAlanTipi.Secim => SecimDegeriniDogrula(tanim, temizDeger),
-            TeknikOzellikAlanTipi.EvetHayir => EvetHayirDegeriniDogrula(tanim, temizDeger),
-            _ => TeknikOzellikDogrulamaSonucu.Hatali($"{tanim.AlanAdi} için geçersiz alan tipi tanımlanmış.")
-        };
-    }
-
-    private static TeknikOzellikDogrulamaSonucu SayiDegeriniDogrula(
-        KategoriTeknikOzellikTanimi tanim,
-        string temizDeger)
-    {
-        var normalizeDeger = temizDeger.Replace(',', '.');
-        if (!decimal.TryParse(normalizeDeger, NumberStyles.Number, CultureInfo.InvariantCulture, out var sayi))
-        {
-            return TeknikOzellikDogrulamaSonucu.Hatali($"{tanim.AlanAdi} sayısal bir değer olmalıdır.");
-        }
-
-        if (sayi < 0)
-        {
-            return TeknikOzellikDogrulamaSonucu.Hatali($"{tanim.AlanAdi} negatif olamaz.");
-        }
-
-        return TeknikOzellikDogrulamaSonucu.Basarili(sayi.ToString("0.##", CultureInfo.InvariantCulture));
-    }
-
-    private static TeknikOzellikDogrulamaSonucu SecimDegeriniDogrula(
-        KategoriTeknikOzellikTanimi tanim,
-        string temizDeger)
-    {
-        var secenek = tanim.Secenekler
-            .Where(s => s.AktifMi)
-            .FirstOrDefault(s => string.Equals(s.Deger, temizDeger, StringComparison.OrdinalIgnoreCase));
-
-        if (secenek == null)
-        {
-            return TeknikOzellikDogrulamaSonucu.Hatali($"{tanim.AlanAdi} için listede olmayan bir değer seçilemez.");
-        }
-
-        return TeknikOzellikDogrulamaSonucu.Basarili(secenek.Deger);
-    }
-
-    private static TeknikOzellikDogrulamaSonucu EvetHayirDegeriniDogrula(
-        KategoriTeknikOzellikTanimi tanim,
-        string temizDeger)
-    {
-        if (string.Equals(temizDeger, "Evet", StringComparison.OrdinalIgnoreCase))
-        {
-            return TeknikOzellikDogrulamaSonucu.Basarili("Evet");
-        }
-
-        if (string.Equals(temizDeger, "Hayır", StringComparison.OrdinalIgnoreCase))
-        {
-            return TeknikOzellikDogrulamaSonucu.Basarili("Hayır");
-        }
-
-        return TeknikOzellikDogrulamaSonucu.Hatali($"{tanim.AlanAdi} için sadece Evet veya Hayır seçilebilir.");
     }
 
     private async Task CihazIliskiKurallariniDogrulaAsync(CihazCreateViewModel model)
@@ -692,23 +525,7 @@ public class CihazController : Controller
 
     private bool CihazDuzenleyebilirMi(Cihaz cihaz)
     {
-        return AdminMi() || cihaz.EkleyenKullaniciId == OturumKullaniciIdGetir();
-    }
-
-    private bool AdminMi()
-    {
-        return User.IsInRole(KullaniciRolu.Admin.ToString());
-    }
-
-    private int OturumKullaniciIdGetir()
-    {
-        var idDegeri = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!int.TryParse(idDegeri, out var kullaniciId))
-        {
-            throw new InvalidOperationException("Oturum kullanıcı bilgisi okunamadı.");
-        }
-
-        return kullaniciId;
+        return User.AdminMi() || cihaz.EkleyenKullaniciId == User.KullaniciIdGetir();
     }
 
     private static int DurumSayisiniGetir(
@@ -730,64 +547,4 @@ public class CihazController : Controller
         return string.IsNullOrWhiteSpace(deger) ? null : deger.Trim();
     }
 
-    private static string DurumEtiketi(CihazDurumu durum)
-    {
-        return durum switch
-        {
-            CihazDurumu.Aktif => "Aktif",
-            CihazDurumu.Depoda => "Depoda",
-            CihazDurumu.Arizali => "Arızalı",
-            CihazDurumu.Hurda => "Hurda",
-            _ => durum.ToString()
-        };
-    }
-
-    private static string DurumCssSinifi(CihazDurumu durum)
-    {
-        return durum switch
-        {
-            CihazDurumu.Aktif => "bg-success",
-            CihazDurumu.Depoda => "bg-warning text-dark",
-            CihazDurumu.Arizali => "bg-danger",
-            CihazDurumu.Hurda => "bg-dark",
-            _ => "bg-secondary"
-        };
-    }
-
-    private static string IslemTipiEtiketi(IslemTipi islemTipi)
-    {
-        return islemTipi switch
-        {
-            IslemTipi.ArizaKaydi => "Arıza Kaydı",
-            IslemTipi.PeriyodikBakim => "Periyodik Bakım",
-            IslemTipi.ParcaDegisimiYukseltme => "Parça Değişimi / Yükseltme",
-            IslemTipi.FormatYazilimKurulumu => "Format / Yazılım Kurulumu",
-            _ => islemTipi.ToString()
-        };
-    }
-
-    private static string IslemTipiCssSinifi(IslemTipi islemTipi)
-    {
-        return islemTipi switch
-        {
-            IslemTipi.ArizaKaydi => "bg-danger",
-            IslemTipi.PeriyodikBakim => "bg-success",
-            IslemTipi.ParcaDegisimiYukseltme => "bg-warning text-dark",
-            IslemTipi.FormatYazilimKurulumu => "bg-primary",
-            _ => "bg-secondary"
-        };
-    }
-
-    private sealed record TeknikOzellikDogrulamaSonucu(bool Gecerli, string? Deger, string? HataMesaji)
-    {
-        public static TeknikOzellikDogrulamaSonucu Basarili(string? deger)
-        {
-            return new TeknikOzellikDogrulamaSonucu(true, deger, null);
-        }
-
-        public static TeknikOzellikDogrulamaSonucu Hatali(string hataMesaji)
-        {
-            return new TeknikOzellikDogrulamaSonucu(false, null, hataMesaji);
-        }
-    }
 }

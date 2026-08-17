@@ -98,119 +98,12 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/cihaz-form.js" asp-append-version="true"></script>
     <script>
-        (() => {
-            const garantiSecimi = document.getElementById("GarantiVarMi");
-            const garantiTarihiAlani = document.getElementById("garantiTarihiAlani");
-            const garantiTarihi = document.getElementById("GarantiBitisTarihi");
-            const ustCihazId = document.getElementById("UstCihazId");
-            const ustCihazArama = document.getElementById("ustCihazArama");
-            const ustCihazTemizle = document.getElementById("ustCihazTemizle");
-            const ustCihazSeciliBilgi = document.getElementById("ustCihazSeciliBilgi");
-            const ustCihazSonuclari = document.getElementById("ustCihazSonuclari");
-            const ustCihazDurumMesaji = document.getElementById("ustCihazDurumMesaji");
-            const ustCihazaBaglanabilirMi = @Json.Serialize(Model.UstCihazaBaglanabilirMi);
-            const haricCihazId = @Model.Id;
-            const ustCihazAramaAdresi = "@Url.Action("UstCihazAra", "Cihaz")";
-            let ustCihazAramaZamanlayici;
-
-            function garantiAlaniniGuncelle() {
-                const garantiVar = garantiSecimi.checked;
-                garantiTarihiAlani.classList.toggle("d-none", !garantiVar);
-                garantiTarihi.disabled = !garantiVar;
-
-                if (!garantiVar) {
-                    garantiTarihi.value = "";
-                }
-            }
-
-            function mesajYaz(element, metin, tip = "muted") {
-                element.textContent = metin;
-                element.className = `form-text text-${tip}`;
-            }
-
-            function ustCihazSonuclariniGizle() {
-                ustCihazSonuclari.innerHTML = "";
-                ustCihazSonuclari.classList.add("d-none");
-            }
-
-            function ustCihazSeciminiTemizle() {
-                ustCihazId.value = "";
-                ustCihazArama.value = "";
-                ustCihazSeciliBilgi.textContent = "Ana cihaz seçilmedi.";
-                ustCihazSonuclariniGizle();
-            }
-
-            function ustCihazSonuclariniGoster(sonuclar) {
-                ustCihazSonuclari.innerHTML = "";
-
-                if (sonuclar.length === 0) {
-                    ustCihazSonuclari.innerHTML = '<div class="list-group-item text-muted small">Eşleşen ana cihaz bulunamadı.</div>';
-                    ustCihazSonuclari.classList.remove("d-none");
-                    return;
-                }
-
-                sonuclar.forEach((sonuc) => {
-                    const button = document.createElement("button");
-                    button.type = "button";
-                    button.className = "list-group-item list-group-item-action";
-                    button.textContent = sonuc.text;
-                    button.addEventListener("click", () => {
-                        ustCihazId.value = sonuc.id;
-                        ustCihazArama.value = sonuc.text;
-                        ustCihazSeciliBilgi.textContent = `Seçilen ana cihaz: ${sonuc.text}`;
-                        ustCihazSonuclariniGizle();
-                    });
-
-                    ustCihazSonuclari.appendChild(button);
-                });
-
-                ustCihazSonuclari.classList.remove("d-none");
-            }
-
-            async function ustCihazAra() {
-                const arama = ustCihazArama.value.trim();
-                ustCihazId.value = "";
-
-                if (arama.length < 2) {
-                    ustCihazSonuclariniGizle();
-                    mesajYaz(ustCihazDurumMesaji, "Ana cihaz kodu veya adı yazarak arayın. En fazla 20 sonuç gösterilir.");
-                    return;
-                }
-
-                mesajYaz(ustCihazDurumMesaji, "Ana cihazlar aranıyor...");
-                const adres = `${ustCihazAramaAdresi}?arama=${encodeURIComponent(arama)}&haricCihazId=${haricCihazId}`;
-                const yanit = await fetch(adres);
-                const sonuclar = await yanit.json();
-                ustCihazSonuclariniGoster(sonuclar);
-                mesajYaz(ustCihazDurumMesaji, "Ana cihaz kodu veya adı yazarak arayın. En fazla 20 sonuç gösterilir.");
-            }
-
-            garantiSecimi.addEventListener("change", garantiAlaniniGuncelle);
-            garantiAlaniniGuncelle();
-
-            if (!ustCihazaBaglanabilirMi) {
-                ustCihazSeciminiTemizle();
-                ustCihazArama.disabled = true;
-                ustCihazTemizle.disabled = true;
-                mesajYaz(ustCihazDurumMesaji, "Bu kategori için ana cihaz seçimi yapılmaz.");
-                return;
-            }
-
-            ustCihazSeciliBilgi.textContent = ustCihazId.value
-                ? `Seçilen ana cihaz: ${ustCihazArama.value}`
-                : "Ana cihaz seçilmedi.";
-            mesajYaz(ustCihazDurumMesaji, "Ana cihaz kodu veya adı yazarak arayın. En fazla 20 sonuç gösterilir.");
-
-            ustCihazArama.addEventListener("input", () => {
-                clearTimeout(ustCihazAramaZamanlayici);
-                ustCihazAramaZamanlayici = setTimeout(ustCihazAra, 250);
-            });
-
-            ustCihazTemizle.addEventListener("click", () => {
-                ustCihazSeciminiTemizle();
-                mesajYaz(ustCihazDurumMesaji, "Ana cihaz kodu veya adı yazarak arayın. En fazla 20 sonuç gösterilir.");
-            });
-        })();
+        window.CihazForm.initEdit({
+            ustCihazaBaglanabilirMi: @Json.Serialize(Model.UstCihazaBaglanabilirMi),
+            haricCihazId: @Model.Id,
+            ustCihazAramaAdresi: "@Url.Action("UstCihazAra", "Cihaz")"
+        });
     </script>
 }

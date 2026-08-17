@@ -43,8 +43,6 @@ public class CihazCreateViewModel : IValidatableObject
 
     public List<SelectListItem> DurumSecenekleri { get; set; } = new();
 
-    public List<SelectListItem> UstCihazSecenekleri { get; set; } = new();
-
     public List<KategoriIliskiKuralViewModel> KategoriIliskiKurallari { get; set; } = new();
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

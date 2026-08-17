@@ -1,11 +1,10 @@
-using System.Security.Claims;
 using BilgiIslemEnvanterV2.Data;
+using BilgiIslemEnvanterV2.Helpers;
 using BilgiIslemEnvanterV2.Models;
 using BilgiIslemEnvanterV2.Models.Enums;
 using BilgiIslemEnvanterV2.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace BilgiIslemEnvanterV2.Controllers;
@@ -64,12 +63,12 @@ public class IslemKaydiController : Controller
                     CihazId = i.CihazId,
                     CihazKodu = i.Cihaz.CihazKodu,
                     CihazAdi = i.Cihaz.CihazAdi,
-                    IslemTipi = IslemTipiEtiketi(i.IslemTipi),
-                    IslemTipiCssSinifi = IslemTipiCssSinifi(i.IslemTipi),
+                    IslemTipi = EnumGorunumYardimcisi.IslemTipiEtiketi(i.IslemTipi),
+                    IslemTipiCssSinifi = EnumGorunumYardimcisi.IslemTipiCssSinifi(i.IslemTipi),
                     Aciklama = i.Aciklama,
                     DurumDegistiMi = i.OncekiDurum.HasValue && i.SonrakiDurum.HasValue,
-                    OncekiDurum = i.OncekiDurum.HasValue ? DurumEtiketi(i.OncekiDurum.Value) : null,
-                    SonrakiDurum = i.SonrakiDurum.HasValue ? DurumEtiketi(i.SonrakiDurum.Value) : null,
+                    OncekiDurum = i.OncekiDurum.HasValue ? EnumGorunumYardimcisi.CihazDurumEtiketi(i.OncekiDurum.Value) : null,
+                    SonrakiDurum = i.SonrakiDurum.HasValue ? EnumGorunumYardimcisi.CihazDurumEtiketi(i.SonrakiDurum.Value) : null,
                     IslemYapanKullaniciAdi = i.IslemYapanKullanici.AdSoyad,
                     IslemTarihi = i.IslemTarihi
                 })
@@ -103,7 +102,7 @@ public class IslemKaydiController : Controller
             CihazKodu = cihaz.CihazKodu,
             CihazAdi = cihaz.CihazAdi,
             KategoriAdi = cihaz.Kategori.Ad,
-            MevcutDurum = DurumEtiketi(cihaz.Durum),
+            MevcutDurum = EnumGorunumYardimcisi.CihazDurumEtiketi(cihaz.Durum),
             CihazDurumunuGuncelle = false
         };
 
@@ -153,7 +152,7 @@ public class IslemKaydiController : Controller
         var islemKaydi = new IslemKaydi
         {
             CihazId = cihaz.Id,
-            IslemYapanKullaniciId = OturumKullaniciIdGetir(),
+            IslemYapanKullaniciId = User.KullaniciIdGetir(),
             IslemTipi = model.IslemTipi!.Value,
             Aciklama = model.Aciklama.Trim(),
             OncekiDurum = durumGercektenDegistiMi ? eskiDurum : null,
@@ -182,89 +181,15 @@ public class IslemKaydiController : Controller
             model.CihazKodu = cihaz.CihazKodu;
             model.CihazAdi = cihaz.CihazAdi;
             model.KategoriAdi = cihaz.Kategori.Ad;
-            model.MevcutDurum = DurumEtiketi(cihaz.Durum);
+            model.MevcutDurum = EnumGorunumYardimcisi.CihazDurumEtiketi(cihaz.Durum);
         }
 
-        model.IslemTipiSecenekleri = IslemTipiSecenekleriniGetir();
-        model.DurumSecenekleri = DurumSecenekleriniGetir();
-    }
-
-    private int OturumKullaniciIdGetir()
-    {
-        var idDegeri = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!int.TryParse(idDegeri, out var kullaniciId))
-        {
-            throw new InvalidOperationException("Oturum kullanıcı bilgisi okunamadı.");
-        }
-
-        return kullaniciId;
+        model.IslemTipiSecenekleri = EnumGorunumYardimcisi.IslemTipiSecenekleri();
+        model.DurumSecenekleri = EnumGorunumYardimcisi.CihazDurumSecenekleri();
     }
 
     private bool CihazIslemEkleyebilirMi(Cihaz cihaz)
     {
-        return AdminMi() || cihaz.EkleyenKullaniciId == OturumKullaniciIdGetir();
-    }
-
-    private bool AdminMi()
-    {
-        return User.IsInRole(KullaniciRolu.Admin.ToString());
-    }
-
-    private static List<SelectListItem> IslemTipiSecenekleriniGetir()
-    {
-        return new List<SelectListItem>
-        {
-            new("Arıza Kaydı", IslemTipi.ArizaKaydi.ToString()),
-            new("Periyodik Bakım", IslemTipi.PeriyodikBakim.ToString()),
-            new("Parça Değişimi / Yükseltme", IslemTipi.ParcaDegisimiYukseltme.ToString()),
-            new("Format / Yazılım Kurulumu", IslemTipi.FormatYazilimKurulumu.ToString())
-        };
-    }
-
-    private static List<SelectListItem> DurumSecenekleriniGetir()
-    {
-        return new List<SelectListItem>
-        {
-            new("Aktif", CihazDurumu.Aktif.ToString()),
-            new("Depoda", CihazDurumu.Depoda.ToString()),
-            new("Arızalı", CihazDurumu.Arizali.ToString()),
-            new("Hurda", CihazDurumu.Hurda.ToString())
-        };
-    }
-
-    private static string DurumEtiketi(CihazDurumu durum)
-    {
-        return durum switch
-        {
-            CihazDurumu.Aktif => "Aktif",
-            CihazDurumu.Depoda => "Depoda",
-            CihazDurumu.Arizali => "Arızalı",
-            CihazDurumu.Hurda => "Hurda",
-            _ => durum.ToString()
-        };
-    }
-
-    private static string IslemTipiEtiketi(IslemTipi islemTipi)
-    {
-        return islemTipi switch
-        {
-            IslemTipi.ArizaKaydi => "Arıza Kaydı",
-            IslemTipi.PeriyodikBakim => "Periyodik Bakım",
-            IslemTipi.ParcaDegisimiYukseltme => "Parça Değişimi / Yükseltme",
-            IslemTipi.FormatYazilimKurulumu => "Format / Yazılım Kurulumu",
-            _ => islemTipi.ToString()
-        };
-    }
-
-    private static string IslemTipiCssSinifi(IslemTipi islemTipi)
-    {
-        return islemTipi switch
-        {
-            IslemTipi.ArizaKaydi => "bg-danger",
-            IslemTipi.PeriyodikBakim => "bg-success",
-            IslemTipi.ParcaDegisimiYukseltme => "bg-warning text-dark",
-            IslemTipi.FormatYazilimKurulumu => "bg-primary",
-            _ => "bg-secondary"
-        };
+        return User.AdminMi() || cihaz.EkleyenKullaniciId == User.KullaniciIdGetir();
     }
 }
