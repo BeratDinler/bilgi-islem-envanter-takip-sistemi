@@ -53,9 +53,19 @@
             </div>
             <div class="col-lg-3">
                 <label asp-for="KategoriId" class="form-label">Kategori</label>
-                <select asp-for="KategoriId" asp-items="Model.KategoriSecenekleri" class="form-select">
-                    <option value="">Tüm kategoriler</option>
-                </select>
+                <input asp-for="KategoriId" type="hidden" id="kategoriId" />
+                <input asp-for="KategoriAramaMetni"
+                       class="form-control"
+                       id="kategoriAramaMetni"
+                       list="kategoriSecenekleri"
+                       autocomplete="off"
+                       placeholder="Tüm kategoriler veya kategori ara" />
+                <datalist id="kategoriSecenekleri">
+                    @foreach (var kategori in Model.KategoriSecenekleri)
+                    {
+                        <option value="@kategori.Text" data-id="@kategori.Value"></option>
+                    }
+                </datalist>
             </div>
             <div class="col-lg-3">
                 <label asp-for="Durum" class="form-label">Durum</label>
@@ -127,3 +137,22 @@
         </table>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const kategoriInput = document.getElementById("kategoriAramaMetni");
+            const kategoriId = document.getElementById("kategoriId");
+            const kategoriSecenekleri = Array.from(document.querySelectorAll("#kategoriSecenekleri option"));
+
+            function kategoriIdGuncelle() {
+                const secilenKategori = kategoriSecenekleri.find(secenek => secenek.value === kategoriInput.value);
+                kategoriId.value = secilenKategori ? secilenKategori.dataset.id : "";
+            }
+
+            kategoriInput.addEventListener("input", kategoriIdGuncelle);
+            kategoriInput.form?.addEventListener("submit", kategoriIdGuncelle);
+            kategoriIdGuncelle();
+        })();
+    </script>
+}

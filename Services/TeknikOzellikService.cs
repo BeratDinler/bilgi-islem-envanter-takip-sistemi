@@ -122,6 +122,11 @@ public class TeknikOzellikService : ITeknikOzellikService
         var temizDeger = BosIseNull(gelenDeger);
         if (temizDeger == null)
         {
+            if (tanim.ZorunluMu)
+            {
+                return TeknikOzellikDogrulamaSonucu.Hatali($"{tanim.AlanAdi} boş bırakılamaz.");
+            }
+
             return TeknikOzellikDogrulamaSonucu.Basarili(null);
         }
 

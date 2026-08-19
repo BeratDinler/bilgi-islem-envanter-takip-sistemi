@@ -1,0 +1,53 @@
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">Admin Paneli</h1>
+        <div class="text-muted small">Sistem yönetimi için ayrılan alan</div>
+    </div>
+    <a asp-controller="Cihaz" asp-action="Index" class="btn btn-outline-secondary">Cihaz Listesine Dön</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="fw-semibold mb-1">Kullanıcı Yönetimi</div>
+                <div class="text-muted small mb-3">Personel, admin ve hesap durumu</div>
+                <a asp-action="Kullanicilar" class="btn btn-outline-primary btn-sm">Aç</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="fw-semibold mb-1">Kategori Yönetimi</div>
+                <div class="text-muted small mb-3">Cihaz kategorileri ve kod ön ekleri</div>
+                <a asp-action="Kategoriler" class="btn btn-outline-primary btn-sm">Aç</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="fw-semibold mb-1">Teknik Özellik Tanımları</div>
+                <div class="text-muted small mb-3">Kategoriye göre sorulacak alanlar</div>
+                <a asp-action="Kategoriler" class="btn btn-outline-primary btn-sm">Kategori Seç</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="fw-semibold mb-1">İşlem Talepleri</div>
+                <div class="text-muted small mb-3">Admin onayı gerektiren işlemler</div>
+                <a asp-controller="IslemTalebi" asp-action="Index" class="btn btn-outline-primary btn-sm">Aç</a>
+            </div>
+        </div>
+    </div>
+</div>

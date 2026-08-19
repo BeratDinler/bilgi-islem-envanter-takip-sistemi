@@ -28,7 +28,7 @@ public class CihazController : Controller
         _teknikOzellikService = teknikOzellikService;
     }
 
-    public async Task<IActionResult> Index(string? aramaMetni, int? kategoriId, CihazDurumu? durum)
+    public async Task<IActionResult> Index(string? aramaMetni, int? kategoriId, string? kategoriAramaMetni, CihazDurumu? durum)
     {
         var durumSayilari = await _context.Cihazlar
             .AsNoTracking()
@@ -36,6 +36,8 @@ public class CihazController : Controller
             .ToDictionaryAsync(g => g.Key, g => g.Count());
 
         var toplamCihazSayisi = durumSayilari.Values.Sum();
+        var kategoriSecenekleri = await KategoriSecenekleriniGetirAsync();
+        var temizKategoriAramaMetni = BosIseNull(kategoriAramaMetni);
 
         var sorgu = _context.Cihazlar
             .AsNoTracking()
@@ -56,6 +58,15 @@ public class CihazController : Controller
         if (kategoriId.HasValue && kategoriId.Value > 0)
         {
             sorgu = sorgu.Where(c => c.KategoriId == kategoriId.Value);
+            temizKategoriAramaMetni = kategoriSecenekleri
+                .FirstOrDefault(k => k.Value == kategoriId.Value.ToString())
+                ?.Text;
+        }
+        else if (!string.IsNullOrWhiteSpace(temizKategoriAramaMetni))
+        {
+            sorgu = sorgu.Where(c =>
+                c.Kategori.Ad.Contains(temizKategoriAramaMetni) ||
+                c.Kategori.KodOnEki.Contains(temizKategoriAramaMetni));
         }
 
         if (durum.HasValue)
@@ -67,12 +78,13 @@ public class CihazController : Controller
         {
             AramaMetni = aramaMetni,
             KategoriId = kategoriId,
+            KategoriAramaMetni = temizKategoriAramaMetni,
             Durum = durum,
             ToplamCihazSayisi = toplamCihazSayisi,
             AktifCihazSayisi = DurumSayisiniGetir(durumSayilari, CihazDurumu.Aktif),
             ArizaliCihazSayisi = DurumSayisiniGetir(durumSayilari, CihazDurumu.Arizali),
             DepodakiCihazSayisi = DurumSayisiniGetir(durumSayilari, CihazDurumu.Depoda),
-            KategoriSecenekleri = await KategoriSecenekleriniGetirAsync(),
+            KategoriSecenekleri = kategoriSecenekleri,
             DurumSecenekleri = EnumGorunumYardimcisi.CihazDurumSecenekleri(),
             Cihazlar = await sorgu
                 .OrderByDescending(c => c.OlusturulmaTarihi)
@@ -116,6 +128,8 @@ public class CihazController : Controller
         }
 
         var teknikOzellikler = await _teknikOzellikService.DegerleriHazirlaAsync(cihaz.Id, cihaz.KategoriId);
+        var duzenleyebilirMi = CihazDuzenleyebilirMi(cihaz);
+        var bekleyenIslemTalebiId = await BekleyenIslemTalebiIdGetirAsync(cihaz.Id, duzenleyebilirMi);
 
         var model = new CihazDetayViewModel
         {
@@ -136,7 +150,9 @@ public class CihazController : Controller
             UstCihazBilgisi = cihaz.UstCihaz != null
                 ? $"{cihaz.UstCihaz.CihazKodu} - {cihaz.UstCihaz.CihazAdi} ({cihaz.UstCihaz.Kategori.Ad})"
                 : null,
-            DuzenleyebilirMi = CihazDuzenleyebilirMi(cihaz),
+            DuzenleyebilirMi = duzenleyebilirMi,
+            IslemTalebiOlusturabilirMi = !duzenleyebilirMi && !bekleyenIslemTalebiId.HasValue,
+            BekleyenIslemTalebiId = bekleyenIslemTalebiId,
             TeknikOzellikler = teknikOzellikler,
             AltCihazlar = cihaz.AltCihazlar
                 .OrderBy(c => c.CihazKodu)
@@ -381,6 +397,11 @@ public class CihazController : Controller
             return NotFound();
         }
 
+        if (!CihazDuzenleyebilirMi(cihaz))
+        {
+            return Forbid();
+        }
+
         var kaydetSonucu = await _teknikOzellikService.KaydetAsync(model, cihaz.KategoriId);
         if (!kaydetSonucu.Basarili)
         {
@@ -526,6 +547,24 @@ public class CihazController : Controller
     private bool CihazDuzenleyebilirMi(Cihaz cihaz)
     {
         return User.AdminMi() || cihaz.EkleyenKullaniciId == User.KullaniciIdGetir();
+    }
+
+    private async Task<int?> BekleyenIslemTalebiIdGetirAsync(int cihazId, bool cihazDuzenleyebilirMi)
+    {
+        if (cihazDuzenleyebilirMi)
+        {
+            return null;
+        }
+
+        var kullaniciId = User.KullaniciIdGetir();
+        return await _context.IslemTalepleri
+            .AsNoTracking()
+            .Where(t =>
+                t.CihazId == cihazId &&
+                t.TalepEdenKullaniciId == kullaniciId &&
+                t.Durum == IslemTalepDurumu.Beklemede)
+            .Select(t => (int?)t.Id)
+            .FirstOrDefaultAsync();
     }
 
     private static int DurumSayisiniGetir(

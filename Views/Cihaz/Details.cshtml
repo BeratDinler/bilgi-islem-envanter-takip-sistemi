@@ -14,6 +14,14 @@
         {
             <a asp-controller="IslemKaydi" asp-action="Create" asp-route-cihazId="@Model.Id" class="btn btn-success">İşlem Kaydı Ekle</a>
         }
+        else if (Model.BekleyenIslemTalebiId.HasValue)
+        {
+            <a asp-controller="IslemTalebi" asp-action="Details" asp-route-id="@Model.BekleyenIslemTalebiId" class="btn btn-outline-warning">Bekleyen Talebi Gör</a>
+        }
+        else if (Model.IslemTalebiOlusturabilirMi)
+        {
+            <a asp-controller="IslemTalebi" asp-action="Create" asp-route-cihazId="@Model.Id" class="btn btn-success">İşlem Talebi Oluştur</a>
+        }
         @if (Model.DuzenleyebilirMi)
         {
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Genel Bilgileri Düzenle</a>
@@ -141,7 +149,7 @@
                 {
                     <div class="text-muted small">Bu kategori için teknik özellik tanımı bulunmuyor.</div>
                 }
-                else
+                else if (Model.DuzenleyebilirMi)
                 {
                     <form asp-action="TeknikOzellikKaydet" method="post">
                         <input type="hidden" name="CihazId" value="@Model.Id" />
@@ -236,6 +244,23 @@
                             <button type="submit" class="btn btn-primary">Teknik Özellikleri Kaydet</button>
                         </div>
                     </form>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var ozellik in Model.TeknikOzellikler)
+                        {
+                            var gorunenDeger = string.IsNullOrWhiteSpace(ozellik.Deger) ? "-" : ozellik.Deger;
+                            var birim = !string.IsNullOrWhiteSpace(ozellik.Birim) && gorunenDeger != "-"
+                                ? $" {ozellik.Birim}"
+                                : string.Empty;
+
+                            <div class="list-group-item px-0">
+                                <div class="text-muted small">@ozellik.AlanAdi</div>
+                                <div class="fw-semibold">@gorunenDeger@birim</div>
+                            </div>
+                        }
+                    </div>
                 }
             </div>
         </div>

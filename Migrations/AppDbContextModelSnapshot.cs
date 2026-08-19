@@ -167,6 +167,71 @@ namespace BilgiIslemEnvanterV2.Migrations
                     b.ToTable("IslemKayitlari");
                 });
 
+            modelBuilder.Entity("BilgiIslemEnvanterV2.Models.IslemTalebi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciklama")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("CihazDurumunuGuncelle")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CihazId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Durum")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("IslemTipi")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("KararNotu")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("KararTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("KararVerenKullaniciId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("OlusanIslemKaydiId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TalepEdenKullaniciId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TalepEdilenDurum")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("TalepTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CihazId");
+
+                    b.HasIndex("KararVerenKullaniciId");
+
+                    b.HasIndex("OlusanIslemKaydiId");
+
+                    b.HasIndex("TalepEdenKullaniciId");
+
+                    b.ToTable("IslemTalepleri");
+                });
+
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.Kategori", b =>
                 {
                     b.Property<int>("Id")
@@ -400,6 +465,39 @@ namespace BilgiIslemEnvanterV2.Migrations
                     b.Navigation("IslemYapanKullanici");
                 });
 
+            modelBuilder.Entity("BilgiIslemEnvanterV2.Models.IslemTalebi", b =>
+                {
+                    b.HasOne("BilgiIslemEnvanterV2.Models.Cihaz", "Cihaz")
+                        .WithMany("IslemTalepleri")
+                        .HasForeignKey("CihazId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BilgiIslemEnvanterV2.Models.Kullanici", "KararVerenKullanici")
+                        .WithMany("KararVerdigiIslemTalepleri")
+                        .HasForeignKey("KararVerenKullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BilgiIslemEnvanterV2.Models.IslemKaydi", "OlusanIslemKaydi")
+                        .WithMany()
+                        .HasForeignKey("OlusanIslemKaydiId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BilgiIslemEnvanterV2.Models.Kullanici", "TalepEdenKullanici")
+                        .WithMany("IslemTalepleri")
+                        .HasForeignKey("TalepEdenKullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Cihaz");
+
+                    b.Navigation("KararVerenKullanici");
+
+                    b.Navigation("OlusanIslemKaydi");
+
+                    b.Navigation("TalepEdenKullanici");
+                });
+
             modelBuilder.Entity("BilgiIslemEnvanterV2.Models.Kategori", b =>
                 {
                     b.HasOne("BilgiIslemEnvanterV2.Models.Kullanici", "OlusturanKullanici")
@@ -437,6 +535,8 @@ namespace BilgiIslemEnvanterV2.Migrations
 
                     b.Navigation("IslemKayitlari");
 
+                    b.Navigation("IslemTalepleri");
+
                     b.Navigation("TeknikOzellikDegerleri");
                 });
 
@@ -459,6 +559,10 @@ namespace BilgiIslemEnvanterV2.Migrations
                     b.Navigation("EkledigiCihazlar");
 
                     b.Navigation("IslemKayitlari");
+
+                    b.Navigation("IslemTalepleri");
+
+                    b.Navigation("KararVerdigiIslemTalepleri");
                 });
 #pragma warning restore 612, 618
         }

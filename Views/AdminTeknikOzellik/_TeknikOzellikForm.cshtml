@@ -1,0 +1,88 @@
+@model AdminTeknikOzellikFormViewModel
+
+@{
+    var formAction = ViewData["FormAction"]?.ToString() ?? "Ekle";
+    var submitText = ViewData["SubmitText"]?.ToString() ?? "Kaydet";
+}
+
+<form asp-action="@formAction" method="post" class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="KategoriId" type="hidden" />
+        @if (Model.Id == 0)
+        {
+            <input asp-for="AktifMi" type="hidden" value="true" />
+        }
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="AlanAdi" class="form-label"></label>
+                <input asp-for="AlanAdi" class="form-control" placeholder="Örn. RAM Kapasitesi" />
+                <span asp-validation-for="AlanAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="AlanTipi" class="form-label"></label>
+                <select asp-for="AlanTipi" asp-items="Model.AlanTipiSecenekleri" class="form-select"></select>
+                <span asp-validation-for="AlanTipi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="SiraNo" class="form-label"></label>
+                <input asp-for="SiraNo" class="form-control" type="number" min="1" max="999" />
+                <span asp-validation-for="SiraNo" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-8">
+                <label asp-for="YardimciMetin" class="form-label"></label>
+                <input asp-for="YardimciMetin" class="form-control" placeholder="Örn. GB cinsinden değer giriniz" />
+                <span asp-validation-for="YardimciMetin" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4" id="birimAlani">
+                <label asp-for="Birim" class="form-label"></label>
+                <input asp-for="Birim" class="form-control" placeholder="Örn. GB, TB, MHz" />
+                <span asp-validation-for="Birim" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12" id="seceneklerAlani">
+                <label asp-for="SeceneklerMetni" class="form-label"></label>
+                <textarea asp-for="SeceneklerMetni" class="form-control" rows="5" placeholder="Her satıra bir seçenek yazın"></textarea>
+                <div class="form-text">Örnek: DDR4, DDR5 veya SSD, HDD</div>
+                <span asp-validation-for="SeceneklerMetni" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-check">
+                    <input asp-for="ZorunluMu" class="form-check-input" />
+                    <label asp-for="ZorunluMu" class="form-check-label"></label>
+                </div>
+                <div class="form-text">Zorunlu işaretlenirse cihaz detayında bu alan boş bırakılamaz.</div>
+            </div>
+
+            @if (Model.Id > 0)
+            {
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input asp-for="AktifMi" class="form-check-input" />
+                        <label asp-for="AktifMi" class="form-check-label">Aktif</label>
+                    </div>
+                    <div class="form-text">Pasif alan cihaz detayındaki teknik özellik formunda gösterilmez.</div>
+                </div>
+
+                <div class="col-12">
+                    <div class="alert alert-light border mb-0">
+                        Bu alan için kayıtlı cihaz değeri sayısı: <strong>@Model.DegerSayisi</strong>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card-footer bg-white d-flex justify-content-end gap-2">
+        <a asp-action="Index" asp-route-kategoriId="@Model.KategoriId" class="btn btn-outline-secondary">İptal</a>
+        <button type="submit" class="btn btn-primary">@submitText</button>
+    </div>
+</form>

@@ -1,0 +1,21 @@
+@model AdminKategoriFormViewModel
+
+@{
+    ViewData["Title"] = "Yeni Kategori Ekle";
+    ViewData["FormAction"] = "KategoriEkle";
+    ViewData["SubmitText"] = "Kaydet";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">Yeni Kategori Ekle</h1>
+        <div class="text-muted small">Cihaz türü ve kod ön eki tanımı</div>
+    </div>
+    <a asp-action="Kategoriler" class="btn btn-outline-secondary">Kategori Listesine Dön</a>
+</div>
+
+<partial name="_KategoriForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

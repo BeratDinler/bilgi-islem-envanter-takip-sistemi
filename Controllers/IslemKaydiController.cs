@@ -128,10 +128,13 @@ public class IslemKaydiController : Controller
             return Forbid();
         }
 
-        if (model.IslemTipi == IslemTipi.ArizaKaydi)
+        var zorunluDurum = IslemTipineGoreZorunluDurumGetir(model.IslemTipi);
+        if (zorunluDurum.HasValue)
         {
             model.CihazDurumunuGuncelle = true;
-            model.YeniDurum = CihazDurumu.Arizali;
+            model.YeniDurum = zorunluDurum.Value;
+            ModelState.Remove(nameof(model.CihazDurumunuGuncelle));
+            ModelState.Remove(nameof(model.YeniDurum));
         }
         else if (!model.CihazDurumunuGuncelle)
         {
@@ -191,5 +194,15 @@ public class IslemKaydiController : Controller
     private bool CihazIslemEkleyebilirMi(Cihaz cihaz)
     {
         return User.AdminMi() || cihaz.EkleyenKullaniciId == User.KullaniciIdGetir();
+    }
+
+    private static CihazDurumu? IslemTipineGoreZorunluDurumGetir(IslemTipi? islemTipi)
+    {
+        return islemTipi switch
+        {
+            IslemTipi.ArizaKaydi => CihazDurumu.Arizali,
+            IslemTipi.HurdayaAyirma => CihazDurumu.Hurda,
+            _ => null
+        };
     }
 }

@@ -36,6 +36,10 @@ public class CihazDetayViewModel
 
     public bool DuzenleyebilirMi { get; set; }
 
+    public bool IslemTalebiOlusturabilirMi { get; set; }
+
+    public int? BekleyenIslemTalebiId { get; set; }
+
     public List<CihazAltParcaViewModel> AltCihazlar { get; set; } = new();
 
     public List<TeknikOzellikDegerViewModel> TeknikOzellikler { get; set; } = new();

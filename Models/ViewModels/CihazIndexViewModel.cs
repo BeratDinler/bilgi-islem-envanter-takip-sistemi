@@ -9,6 +9,8 @@ public class CihazIndexViewModel
 
     public int? KategoriId { get; set; }
 
+    public string? KategoriAramaMetni { get; set; }
+
     public CihazDurumu? Durum { get; set; }
 
     public int ToplamCihazSayisi { get; set; }

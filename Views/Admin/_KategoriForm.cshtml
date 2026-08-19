@@ -1,0 +1,79 @@
+@model AdminKategoriFormViewModel
+
+@{
+    var formAction = ViewData["FormAction"]?.ToString() ?? "KategoriEkle";
+    var submitText = ViewData["SubmitText"]?.ToString() ?? "Kaydet";
+}
+
+<form asp-action="@formAction" method="post" class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <input asp-for="Id" type="hidden" />
+        @if (Model.Id == 0)
+        {
+            <input asp-for="AktifMi" type="hidden" value="true" />
+        }
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="KodOnEki" class="form-label"></label>
+                <input asp-for="KodOnEki" class="form-control text-uppercase" />
+                <div class="form-text">Örnek: KSA, YZC, RAM</div>
+                <span asp-validation-for="KodOnEki" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Aciklama" class="form-label"></label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Aciklama" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-check">
+                    <input asp-for="AnaCihazOlabilirMi" class="form-check-input" />
+                    <label asp-for="AnaCihazOlabilirMi" class="form-check-label"></label>
+                </div>
+                <div class="form-text">Kasa ve sunucu gibi başka cihazların bağlanabileceği kategoriler.</div>
+                <span asp-validation-for="AnaCihazOlabilirMi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-check">
+                    <input asp-for="UstCihazaBaglanabilirMi" class="form-check-input" />
+                    <label asp-for="UstCihazaBaglanabilirMi" class="form-check-label"></label>
+                </div>
+                <div class="form-text">RAM, disk ve ekran kartı gibi ana cihaza takılan kategoriler.</div>
+                <span asp-validation-for="UstCihazaBaglanabilirMi" class="text-danger small"></span>
+            </div>
+
+            @if (Model.Id > 0)
+            {
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input asp-for="AktifMi" class="form-check-input" />
+                        <label asp-for="AktifMi" class="form-check-label">Aktif</label>
+                    </div>
+                    <div class="form-text">Pasif kategori yeni cihaz ekleme ekranında gösterilmez.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="alert alert-light border mb-0">
+                        Bu kategoride kayıtlı cihaz sayısı: <strong>@Model.CihazSayisi</strong>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card-footer bg-white d-flex justify-content-end gap-2">
+        <a asp-action="Kategoriler" class="btn btn-outline-secondary">İptal</a>
+        <button type="submit" class="btn btn-primary">@submitText</button>
+    </div>
+</form>

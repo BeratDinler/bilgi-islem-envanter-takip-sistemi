@@ -1,0 +1,22 @@
+@model AdminTeknikOzellikFormViewModel
+
+@{
+    ViewData["Title"] = "Teknik Alan Düzenle";
+    ViewData["FormAction"] = "Duzenle";
+    ViewData["SubmitText"] = "Güncelle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">Teknik Alan Düzenle</h1>
+        <div class="text-muted small">@Model.KategoriAdi (@Model.KategoriKodOnEki)</div>
+    </div>
+    <a asp-action="Index" asp-route-kategoriId="@Model.KategoriId" class="btn btn-outline-secondary">Teknik Alanlara Dön</a>
+</div>
+
+<partial name="_TeknikOzellikForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/teknik-ozellik-form.js" asp-append-version="true"></script>
+}

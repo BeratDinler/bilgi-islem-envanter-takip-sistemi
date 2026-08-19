@@ -1,0 +1,21 @@
+@model AdminKategoriFormViewModel
+
+@{
+    ViewData["Title"] = "Kategori Düzenle";
+    ViewData["FormAction"] = "KategoriDuzenle";
+    ViewData["SubmitText"] = "Güncelle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">Kategori Düzenle</h1>
+        <div class="text-muted small">@Model.Ad (@Model.KodOnEki)</div>
+    </div>
+    <a asp-action="Kategoriler" class="btn btn-outline-secondary">Kategori Listesine Dön</a>
+</div>
+
+<partial name="_KategoriForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

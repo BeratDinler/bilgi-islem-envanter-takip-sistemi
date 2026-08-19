@@ -53,7 +53,7 @@
 
                     <div class="mb-3">
                         <label asp-for="Aciklama" class="form-label"></label>
-                        <textarea asp-for="Aciklama" class="form-control" rows="5" placeholder="Arıza, bakım, parça değişimi veya yazılım işlemini açıklayın."></textarea>
+                        <textarea asp-for="Aciklama" class="form-control" rows="5" placeholder="Arıza, bakım, parça değişimi, yazılım veya hurdaya ayırma sebebini açıklayın."></textarea>
                         <span asp-validation-for="Aciklama" class="text-danger small"></span>
                     </div>
 
@@ -69,7 +69,7 @@
                                 <option value="">Durum seçiniz</option>
                             </select>
                             <span asp-validation-for="YeniDurum" class="text-danger small"></span>
-                            <div class="form-text">Arıza kaydı cihazı otomatik olarak Arızalı yapar. Cihaz düzeldiyse ilgili bakım, parça veya yazılım işlemiyle durumu Aktif yapabilirsiniz.</div>
+                            <div class="form-text">Arıza kaydı cihazı Arızalı, hurdaya ayırma işlemi cihazı Hurda yapar. Cihaz düzeldiyse ilgili bakım, parça veya yazılım işlemiyle durumu Aktif yapabilirsiniz.</div>
                         </div>
                     </div>
 
@@ -94,15 +94,22 @@
             const yeniDurum = document.getElementById("yeniDurum");
 
             function durumAlaniniGuncelle() {
-                const arizaKaydiMi = islemTipi.value === "ArizaKaydi";
+                const zorunluDurumlar = {
+                    ArizaKaydi: "Arizali",
+                    HurdayaAyirma: "Hurda"
+                };
+                const zorunluDurum = zorunluDurumlar[islemTipi.value];
 
-                if (arizaKaydiMi) {
+                if (zorunluDurum) {
                     durumSwitch.checked = true;
-                    yeniDurum.value = "Arizali";
+                    yeniDurum.value = zorunluDurum;
+                    durumSwitch.disabled = true;
+                } else {
+                    durumSwitch.disabled = false;
                 }
 
                 yeniDurumAlani.classList.toggle("d-none", !durumSwitch.checked);
-                yeniDurum.disabled = !durumSwitch.checked;
+                yeniDurum.disabled = !durumSwitch.checked || Boolean(zorunluDurum);
             }
 
             islemTipi.addEventListener("change", durumAlaniniGuncelle);

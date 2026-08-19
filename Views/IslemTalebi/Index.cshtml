@@ -1,0 +1,140 @@
+@model IslemTalebiIndexViewModel
+
+@{
+    ViewData["Title"] = "İşlem Talepleri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">İşlem Talepleri</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.CihazBaslik))
+        {
+            <div class="text-muted small">@Model.CihazBaslik için oluşturulan talepler</div>
+        }
+        else if (Model.AdminGorunumuMu)
+        {
+            <div class="text-muted small">Personelden gelen işlem talepleri</div>
+        }
+        else
+        {
+            <div class="text-muted small">Oluşturduğun ve cihazlarına gelen işlem talepleri</div>
+        }
+    </div>
+    <div class="d-flex gap-2">
+        @if (Model.CihazId.HasValue)
+        {
+            <a asp-controller="Cihaz" asp-action="Details" asp-route-id="@Model.CihazId" class="btn btn-primary">Cihaz Detayına Dön</a>
+        }
+        else
+        {
+            <a asp-controller="Cihaz" asp-action="Index" class="btn btn-outline-secondary">Cihaz Listesine Dön</a>
+        }
+    </div>
+</div>
+
+@if (TempData["BasariMesaji"] is string basariMesaji)
+{
+    <div class="alert alert-success">@basariMesaji</div>
+}
+
+@if (TempData["HataMesaji"] is string hataMesaji)
+{
+    <div class="alert alert-danger">@hataMesaji</div>
+}
+
+<form method="get" asp-action="Index" class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            @if (Model.CihazId.HasValue)
+            {
+                <input type="hidden" name="cihazId" value="@Model.CihazId" />
+            }
+
+            <div class="col-md-7">
+                <label asp-for="AramaMetni" class="form-label">Arama</label>
+                <input asp-for="AramaMetni" class="form-control" placeholder="Cihaz kodu, cihaz adı, açıklama veya talep eden" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Durum" class="form-label">Durum</label>
+                <select asp-for="Durum" asp-items="Model.DurumSecenekleri" class="form-select">
+                    <option value="">Tüm talepler</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">Filtrele</button>
+                @if (Model.CihazId.HasValue)
+                {
+                    <a asp-action="Index" asp-route-cihazId="@Model.CihazId" class="btn btn-outline-secondary">Temizle</a>
+                }
+                else
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+                }
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold">Talep Listesi</div>
+    <div class="card-body">
+        @if (!Model.Talepler.Any())
+        {
+            <div class="text-muted small">Kayıt bulunamadı.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Cihaz</th>
+                            <th>İşlem Tipi</th>
+                            <th>Açıklama</th>
+                            <th>Durum Talebi</th>
+                            <th>Talep Durumu</th>
+                            <th>Talep Eden</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var talep in Model.Talepler)
+                        {
+                            <tr>
+                                <td class="text-nowrap">@talep.TalepTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    <div class="fw-semibold">@talep.CihazKodu</div>
+                                    <div class="text-muted small">@talep.CihazAdi</div>
+                                </td>
+                                <td><span class="badge @talep.IslemTipiCssSinifi">@talep.IslemTipi</span></td>
+                                <td class="log-description">@talep.Aciklama</td>
+                                <td>
+                                    @if (talep.CihazDurumunuGuncelle)
+                                    {
+                                        <span>@talep.TalepEdilenDurum</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td><span class="badge @talep.DurumCssSinifi">@talep.Durum</span></td>
+                                <td>
+                                    <div>@talep.TalepEdenKullaniciAdi</div>
+                                    @if (!string.IsNullOrWhiteSpace(talep.KullaniciIliskisi))
+                                    {
+                                        <div class="text-muted small">@talep.KullaniciIliskisi</div>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@talep.Id" class="btn btn-sm btn-outline-primary">Aç</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

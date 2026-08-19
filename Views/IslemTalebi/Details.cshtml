@@ -1,0 +1,150 @@
+@model IslemTalebiDetayViewModel
+
+@{
+    ViewData["Title"] = "İşlem Talebi Detayı";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">İşlem Talebi Detayı</h1>
+        <div class="text-muted small">@Model.CihazKodu - @Model.CihazAdi</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">Talep Listesine Dön</a>
+        <a asp-controller="Cihaz" asp-action="Details" asp-route-id="@Model.CihazId" class="btn btn-primary">Cihaz Detayına Git</a>
+    </div>
+</div>
+
+@if (TempData["BasariMesaji"] is string basariMesaji)
+{
+    <div class="alert alert-success">@basariMesaji</div>
+}
+
+@if (TempData["HataMesaji"] is string hataMesaji)
+{
+    <div class="alert alert-danger">@hataMesaji</div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Talep Bilgileri</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Talep Durumu</dt>
+                    <dd class="col-sm-8"><span class="badge @Model.DurumCssSinifi">@Model.Durum</span></dd>
+
+                    <dt class="col-sm-4">İşlem Tipi</dt>
+                    <dd class="col-sm-8"><span class="badge @Model.IslemTipiCssSinifi">@Model.IslemTipi</span></dd>
+
+                    <dt class="col-sm-4">Talep Eden</dt>
+                    <dd class="col-sm-8">@Model.TalepEdenKullaniciAdi</dd>
+
+                    <dt class="col-sm-4">Talep Tarihi</dt>
+                    <dd class="col-sm-8">@Model.TalepTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+
+                    <dt class="col-sm-4">Açıklama</dt>
+                    <dd class="col-sm-8">@Model.Aciklama</dd>
+
+                    <dt class="col-sm-4">Durum Talebi</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.CihazDurumunuGuncelle)
+                        {
+                            <span>@Model.TalepEdilenDurum</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Yok</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Karar Bilgisi</div>
+            <div class="card-body">
+                @if (Model.KararTarihi.HasValue)
+                {
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Karar Veren</dt>
+                        <dd class="col-sm-8">@(Model.KararVerenKullaniciAdi ?? "-")</dd>
+
+                        <dt class="col-sm-4">Karar Tarihi</dt>
+                        <dd class="col-sm-8">@Model.KararTarihi.Value.ToString("dd.MM.yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-4">Karar Notu</dt>
+                        <dd class="col-sm-8">@(Model.KararNotu ?? "-")</dd>
+
+                        <dt class="col-sm-4">İşlem Kaydı</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.OlusanIslemKaydiId.HasValue)
+                            {
+                                <a asp-controller="IslemKaydi" asp-action="Index" asp-route-cihazId="@Model.CihazId">Cihaz işlem geçmişinde göster</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Oluşmadı</span>
+                            }
+                        </dd>
+                    </dl>
+                }
+                else
+                {
+                    <div class="text-muted small">Talep henüz sonuçlandırılmadı.</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Cihaz Bilgisi</div>
+            <div class="card-body">
+                <dl class="mb-0">
+                    <dt>Cihaz Kodu</dt>
+                    <dd>@Model.CihazKodu</dd>
+
+                    <dt>Cihaz Adı</dt>
+                    <dd>@Model.CihazAdi</dd>
+
+                    <dt>Kategori</dt>
+                    <dd>@Model.KategoriAdi</dd>
+
+                    <dt>Mevcut Durum</dt>
+                    <dd><span class="badge @Model.MevcutCihazDurumuCssSinifi">@Model.MevcutCihazDurumu</span></dd>
+                </dl>
+            </div>
+        </div>
+
+        @if (Model.KararVerebilirMi)
+        {
+            <form method="post" class="card border-0 shadow-sm">
+                @Html.AntiForgeryToken()
+                <div class="card-header bg-white fw-semibold">Admin Kararı</div>
+                <div class="card-body">
+                    <label for="kararNotu" class="form-label">Karar Notu</label>
+                    <textarea id="kararNotu"
+                              name="kararNotu"
+                              class="form-control"
+                              rows="4"
+                              maxlength="500"
+                              placeholder="Onay veya ret sebebini kısa şekilde yazın."></textarea>
+                    <div class="form-text">Reddetme işleminde karar notu zorunludur.</div>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-end gap-2">
+                    <button type="submit"
+                            formaction="@Url.Action("Reddet", "IslemTalebi", new { id = Model.Id })"
+                            class="btn btn-outline-danger">
+                        Reddet
+                    </button>
+                    <button type="submit"
+                            formaction="@Url.Action("Onayla", "IslemTalebi", new { id = Model.Id })"
+                            class="btn btn-success">
+                        Onayla
+                    </button>
+                </div>
+            </form>
+        }
+    </div>
+</div>

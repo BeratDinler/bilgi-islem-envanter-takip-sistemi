@@ -54,5 +54,7 @@ public class Cihaz
 
     public ICollection<IslemKaydi> IslemKayitlari { get; set; } = new List<IslemKaydi>();
 
+    public ICollection<IslemTalebi> IslemTalepleri { get; set; } = new List<IslemTalebi>();
+
     public ICollection<CihazTeknikOzellikDegeri> TeknikOzellikDegerleri { get; set; } = new List<CihazTeknikOzellikDegeri>();
 }

@@ -1,0 +1,93 @@
+@model AdminTeknikOzellikIndexViewModel
+
+@{
+    ViewData["Title"] = "Teknik Özellik Tanımları";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">Teknik Özellik Tanımları</h1>
+        <div class="text-muted small">@Model.KategoriAdi (@Model.KategoriKodOnEki)</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Admin" asp-action="Kategoriler" class="btn btn-outline-secondary">Kategori Listesine Dön</a>
+        <a asp-action="Ekle" asp-route-kategoriId="@Model.KategoriId" class="btn btn-primary">Yeni Teknik Alan Ekle</a>
+    </div>
+</div>
+
+@if (TempData["BasariMesaji"] is string basariMesaji)
+{
+    <div class="alert alert-success">@basariMesaji</div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold">Alan Listesi</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Sıra</th>
+                    <th>Alan</th>
+                    <th>Tip</th>
+                    <th>Birim</th>
+                    <th>Seçenek</th>
+                    <th>Kullanım</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.TeknikOzellikler.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Bu kategori için teknik alan tanımı yok.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var ozellik in Model.TeknikOzellikler)
+                    {
+                        <tr>
+                            <td>@ozellik.SiraNo</td>
+                            <td>
+                                <div class="fw-semibold">@ozellik.AlanAdi</div>
+                                @if (!string.IsNullOrWhiteSpace(ozellik.YardimciMetin))
+                                {
+                                    <div class="text-muted small">@ozellik.YardimciMetin</div>
+                                }
+                                @if (ozellik.ZorunluMu)
+                                {
+                                    <span class="badge bg-warning text-dark">Zorunlu</span>
+                                }
+                            </td>
+                            <td>@ozellik.AlanTipi</td>
+                            <td>@(ozellik.Birim ?? "-")</td>
+                            <td>@ozellik.SecenekSayisi</td>
+                            <td>@ozellik.DegerSayisi</td>
+                            <td>
+                                @if (ozellik.AktifMi)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-dark">Pasif</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a asp-action="Duzenle" asp-route-id="@ozellik.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                    <form asp-action="DurumDegistir" asp-route-id="@ozellik.Id" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            @(ozellik.AktifMi ? "Pasif Yap" : "Aktif Yap")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

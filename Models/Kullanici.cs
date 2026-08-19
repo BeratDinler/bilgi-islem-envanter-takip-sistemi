@@ -30,4 +30,8 @@ public class Kullanici
     public ICollection<Cihaz> EkledigiCihazlar { get; set; } = new List<Cihaz>();
 
     public ICollection<IslemKaydi> IslemKayitlari { get; set; } = new List<IslemKaydi>();
+
+    public ICollection<IslemTalebi> IslemTalepleri { get; set; } = new List<IslemTalebi>();
+
+    public ICollection<IslemTalebi> KararVerdigiIslemTalepleri { get; set; } = new List<IslemTalebi>();
 }
