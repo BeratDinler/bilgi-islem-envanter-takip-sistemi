@@ -132,7 +132,7 @@ public class AdminController : Controller
             OlusturulmaTarihi = DateTime.Now
         };
 
-        // Sifre formdan gelir ama veritabanina acik metin olarak yazilmaz.
+        // Şifre formdan gelir ama veritabanına açık metin olarak yazılmaz.
         kullanici.SifreHash = _passwordHasher.HashPassword(kullanici, model.YeniSifre!);
 
         _context.Kullanicilar.Add(kullanici);

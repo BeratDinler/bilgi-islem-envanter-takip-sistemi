@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BilgiIslemEnvanterV2.Models.ViewModels;
 
-// Bu ViewModel yeni ariza/bakim kaydi formundan gelen bilgileri tasir.
-// Cihaz bilgilerini kullanici yazmaz; hangi cihaza islem yapildigi Controller tarafinda belirlenir.
+// Bu ViewModel yeni arıza/bakım kaydı formundan gelen bilgileri taşır.
+// Cihaz bilgilerini kullanıcı yazmaz; hangi cihaza işlem yapıldığı Controller tarafında belirlenir.
 public class IslemKaydiCreateViewModel : IValidatableObject
 {
     public int CihazId { get; set; }

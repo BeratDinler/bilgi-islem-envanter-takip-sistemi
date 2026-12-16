@@ -291,8 +291,8 @@ public class CihazController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(CihazEditViewModel model)
     {
-        // Formdan gelen Id ile gercek cihaz kaydini yeniden okuyorum.
-        // Boylece kullanici formda olmayan sistem alanlarini degistirmeye calissa bile dikkate almiyorum.
+        // Formdan gelen Id ile gerçek cihaz kaydını yeniden okuyorum.
+        // Böylece kullanıcı formda olmayan sistem alanlarını değiştirmeye çalışsa bile dikkate almıyorum.
         var cihaz = await _context.Cihazlar
             .Include(c => c.Kategori)
             .Include(c => c.EkleyenKullanici)
@@ -355,8 +355,8 @@ public class CihazController : Controller
     [HttpGet]
     public async Task<IActionResult> UstCihazAra(string? arama, int? haricCihazId)
     {
-        // Ust cihaz listesini sayfaya komple basmak yerine arama geldikce kucuk sonuc listesi donduruyorum.
-        // Envanter buyudugunde hem ekran daha kullanisli kalir hem de gereksiz veri tasinmaz.
+        // Üst cihaz listesini sayfaya komple basmak yerine arama geldikçe küçük sonuç listesi döndürüyorum.
+        // Envanter büyüdüğünde hem ekran daha kullanışlı kalır hem de gereksiz veri taşınmaz.
         if (string.IsNullOrWhiteSpace(arama) || arama.Trim().Length < 2)
         {
             return Json(Array.Empty<object>());
@@ -508,8 +508,8 @@ public class CihazController : Controller
 
     private async Task CihazEditIliskisiniDogrulaAsync(Cihaz cihaz, int? ustCihazId)
     {
-        // Arayuzde alan kapali olsa bile son karar burada verilir.
-        // MVC'de guvenilir kontrol Controller/ModelState tarafinda yapilmali.
+        // Arayüzde alan kapalı olsa bile son karar burada verilir.
+        // MVC'de güvenilir kontrol Controller/ModelState tarafında yapılmalı.
         if (!ustCihazId.HasValue)
         {
             return;

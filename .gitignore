@@ -1,11 +1,47 @@
+# Derleme çıktıları
 bin/
 obj/
+[Bb]uild/
+[Dd]ist/
+publish/
+*.nupkg
+
+# IDE ve editör dosyaları
 .vs/
 .vscode/
+.idea/
 *.user
 *.suo
+*.swp
+
+# Yerel veritabanı dosyaları
 *.db
 *.db-shm
 *.db-wal
-appsettings.Local.json
+*.mdf
+*.ldf
 
+# Yerel ayarlar ve gizli bilgiler
+appsettings.Local.json
+appsettings.*.Local.json
+.env
+.env.*
+!.env.example
+secrets.json
+
+# Kişisel çalışma notları
+PROJE_KARARLARI.md
+STAJ_RAPORU_NOTLARI.md
+*.docx
+*.pdf
+*.pptx
+
+# Yapay zeka araç dosyaları
+.claude/
+CLAUDE.md
+AGENTS.md
+.cursor/
+
+# İşletim sistemi dosyaları
+Thumbs.db
+.DS_Store

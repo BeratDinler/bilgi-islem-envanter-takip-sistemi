@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BilgiIslemEnvanterV2.Models.ViewModels;
 
-// Duzenleme formunda sadece kullanicinin degistirebilecegi alanlari tasiyorum.
-// Cihaz kodu, kategori ve ekleyen kullanici bilgisi ekranda gosterilir ama kayit sirasinda degistirilmez.
+// Düzenleme formunda sadece kullanıcının değiştirebileceği alanları taşıyorum.
+// Cihaz kodu, kategori ve ekleyen kullanıcı bilgisi ekranda gösterilir ama kayıt sırasında değiştirilmez.
 public class CihazEditViewModel : IValidatableObject
 {
     public int Id { get; set; }
