@@ -4,12 +4,12 @@
     ViewData["Title"] = "Teknik Özellik Tanımları";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
         <h1 class="h4 mb-1">Teknik Özellik Tanımları</h1>
         <div class="text-muted small">@Model.KategoriAdi (@Model.KategoriKodOnEki)</div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="page-actions d-flex flex-wrap gap-2">
         <a asp-controller="Admin" asp-action="Kategoriler" class="btn btn-outline-secondary">Kategori Listesine Dön</a>
         <a asp-action="Ekle" asp-route-kategoriId="@Model.KategoriId" class="btn btn-primary">Yeni Teknik Alan Ekle</a>
     </div>

@@ -275,7 +275,7 @@ public class CihazController : Controller
             Marka = cihaz.Marka,
             ModelAdi = cihaz.ModelAdi,
             SeriNo = cihaz.SeriNo,
-            Durum = cihaz.Durum,
+            MevcutDurum = EnumGorunumYardimcisi.CihazDurumEtiketi(cihaz.Durum),
             GarantiVarMi = cihaz.GarantiVarMi,
             GarantiBitisTarihi = cihaz.GarantiBitisTarihi,
             UstCihazId = cihaz.UstCihazId,
@@ -332,7 +332,6 @@ public class CihazController : Controller
         cihaz.Marka = BosIseNull(model.Marka);
         cihaz.ModelAdi = BosIseNull(model.ModelAdi);
         cihaz.SeriNo = BosIseNull(model.SeriNo);
-        cihaz.Durum = model.Durum;
         cihaz.GarantiVarMi = model.GarantiVarMi;
         cihaz.GarantiBitisTarihi = model.GarantiBitisTarihi;
         cihaz.UstCihazId = model.UstCihazId;
@@ -429,9 +428,8 @@ public class CihazController : Controller
             model.EkleyenKullaniciAdi = cihaz.EkleyenKullanici.AdSoyad;
             model.UstCihazaBaglanabilirMi = cihaz.Kategori.UstCihazaBaglanabilirMi;
             model.UstCihazBilgisi = UstCihazBilgisiGetir(cihaz.UstCihaz);
+            model.MevcutDurum = EnumGorunumYardimcisi.CihazDurumEtiketi(cihaz.Durum);
         }
-
-        model.DurumSecenekleri = EnumGorunumYardimcisi.CihazDurumSecenekleri();
     }
 
     private async Task<List<SelectListItem>> KategoriSecenekleriniGetirAsync()

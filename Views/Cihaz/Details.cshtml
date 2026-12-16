@@ -4,12 +4,12 @@
     ViewData["Title"] = "Cihaz Detayı";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
         <h1 class="h4 mb-1">@Model.CihazKodu</h1>
         <div class="text-muted small">@Model.CihazAdi</div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="page-actions d-flex flex-wrap gap-2">
         @if (Model.DuzenleyebilirMi)
         {
             <a asp-controller="IslemKaydi" asp-action="Create" asp-route-cihazId="@Model.Id" class="btn btn-success">İşlem Kaydı Ekle</a>

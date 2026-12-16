@@ -15,4 +15,12 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- Test projesi aynı klasör ağacında olduğu için web projesinin derlemesine dahil edilmez. -->
+  <ItemGroup>
+    <Compile Remove="tests\**" />
+    <Content Remove="tests\**" />
+    <EmbeddedResource Remove="tests\**" />
+    <None Remove="tests\**" />
+  </ItemGroup>
+
 </Project>

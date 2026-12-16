@@ -4,7 +4,7 @@
     ViewData["Title"] = "Cihaz Envanteri";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
         <h1 class="h4 mb-1">Cihaz Envanteri</h1>
         <div class="text-muted small">Filtre sonucunda görünen kayıt: @Model.Cihazlar.Count</div>
@@ -18,25 +18,25 @@
 }
 
 <div class="row g-3 mb-3">
-    <div class="col-md-3">
+    <div class="col-6 col-md-3">
         <div class="stat-card stat-card-blue">
             <div class="stat-label">Toplam Cihaz</div>
             <div class="stat-value">@Model.ToplamCihazSayisi</div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-md-3">
         <div class="stat-card stat-card-green">
             <div class="stat-label">Aktif Kullanımda</div>
             <div class="stat-value">@Model.AktifCihazSayisi</div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-md-3">
         <div class="stat-card stat-card-red">
             <div class="stat-label">Arızalı Cihaz</div>
             <div class="stat-value">@Model.ArizaliCihazSayisi</div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-md-3">
         <div class="stat-card stat-card-yellow">
             <div class="stat-label">Depoda / Yedek</div>
             <div class="stat-value">@Model.DepodakiCihazSayisi</div>

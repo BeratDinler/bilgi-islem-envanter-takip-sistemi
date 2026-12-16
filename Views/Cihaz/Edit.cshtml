@@ -4,7 +4,7 @@
     ViewData["Title"] = "Cihaz Bilgilerini Düzenle";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
         <h1 class="h4 mb-1">Cihaz Bilgilerini Düzenle</h1>
         <div class="text-muted small">@Model.CihazKodu - @Model.CihazAdi</div>
@@ -39,9 +39,9 @@
             </div>
 
             <div class="col-md-6">
-                <label asp-for="Durum" class="form-label"></label>
-                <select asp-for="Durum" asp-items="Model.DurumSecenekleri" class="form-select"></select>
-                <span asp-validation-for="Durum" class="text-danger small"></span>
+                <label class="form-label">Durum</label>
+                <input value="@Model.MevcutDurum" class="form-control" readonly />
+                <div class="form-text">Durum, cihaz detayından eklenen işlem kayıtlarıyla değişir; böylece her değişiklik geçmişte görünür.</div>
             </div>
 
             <div class="col-md-4">

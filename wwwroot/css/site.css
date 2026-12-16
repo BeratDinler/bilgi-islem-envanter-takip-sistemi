@@ -87,8 +87,38 @@ body {
   white-space: normal;
 }
 
+.page-header h1 {
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 576px) {
   .btn {
     white-space: normal;
+  }
+
+  .page-header > div:first-child,
+  .page-actions {
+    width: 100%;
+  }
+
+  .page-actions > .btn,
+  .page-actions > a,
+  .page-actions > form {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .stat-card {
+    min-height: 0;
+    padding: 0.75rem;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+    margin-top: 0.15rem;
   }
 }

@@ -2,13 +2,23 @@
 
 Hastane bilgi işlem birimleri için geliştirilmiş, cihaz envanterini ve cihazlara yapılan arıza, bakım ve yazılım işlemlerini takip eden bir ASP.NET Core MVC web uygulaması. Her cihaza sistem tarafından benzersiz bir envanter kodu verir, kasa ile RAM/disk gibi parçalar arasındaki ilişkiyi tutar ve personelin yetkisi dışındaki işlemleri admin onayına bağlar.
 
+## Ekran Görüntüleri
+
+| Cihaz envanteri | Cihaz detayı |
+|---|---|
+| ![Cihaz envanteri](docs/screenshots/cihaz-listesi.png) | ![Cihaz detayı](docs/screenshots/cihaz-detay.png) |
+
+<p align="center"><img src="docs/screenshots/mobil-cihaz-detay.png" alt="Mobil cihaz detayı" width="280"></p>
+
+Ekran görüntülerindeki cihazlar örnek veridir.
+
 ## Özellikler
 
 - **Cihaz envanteri:** Cihaz ekleme, listeleme, detay ve genel bilgi düzenleme. Liste ekranında toplam, aktif, arızalı ve depodaki cihaz sayılarını gösteren özet kartlar; cihaz kodu, ad, seri no, kategori ve durum filtresi.
 - **Otomatik cihaz kodu:** Kod kullanıcıdan alınmaz; seçilen kategorinin ön ekine göre sistem üretir (`KSA-000001`, `YZC-000001`). Veritabanında benzersizdir.
 - **Ana cihaz / alt parça ilişkisi:** Hangi kategorinin ana cihaz olabileceği (Kasa, Sunucu) ve hangisinin bir ana cihaza bağlanabileceği (RAM, Disk, Ekran Kartı) kategori kaydında tutulur. Ana cihaz seçimi, sunucu tarafında arama yapan bir alanla yapılır.
 - **Kategoriye göre teknik özellikler:** Her kategori için ayrı teknik alanlar tanımlanır. Alanlar metin, sayı (birimli: GB, MHz, DPI…), seçim listesi veya evet/hayır tipindedir.
-- **İşlem geçmişi:** Arıza Kaydı, Periyodik Bakım, Parça Değişimi / Yükseltme, Format / Yazılım Kurulumu ve Hurdaya Ayırma işlemleri ayrı kayıt olarak tutulur. Arıza kaydı cihazı otomatik olarak *Arızalı*, hurdaya ayırma *Hurda* durumuna geçirir. Durum değişimi serbest metin yerine önceki ve sonraki durum alanlarıyla saklanır.
+- **İşlem geçmişi:** Arıza Kaydı, Periyodik Bakım, Parça Değişimi / Yükseltme, Format / Yazılım Kurulumu ve Hurdaya Ayırma işlemleri ayrı kayıt olarak tutulur. Arıza kaydı cihazı otomatik olarak *Arızalı*, hurdaya ayırma *Hurda* durumuna geçirir. Durum değişimi serbest metin yerine önceki ve sonraki durum alanlarıyla saklanır. Cihaz durumu genel bilgi düzenleme ekranından değiştirilemez; her değişiklik bir işlem kaydı üzerinden yapıldığı için durum geçmişi eksiksiz kalır.
 - **Rol ve yetki kontrolü:** Admin ve Personel rolleri. Personel yalnızca kendi eklediği cihazları düzenleyebilir ve bu cihazlara işlem kaydı açabilir.
 - **Admin onaylı işlem talebi:** Personel, başkasının eklediği bir cihaz için işlem talebi oluşturur. Admin talebi onaylarsa işlem kaydı ve gerekiyorsa durum değişikliği otomatik oluşur; reddederken karar notu yazmak zorunludur.
 - **Admin paneli:** Kullanıcı yönetimi (ekleme, düzenleme, pasifleştirme), kategori yönetimi ve kategori bazlı teknik özellik tanımları.
@@ -43,7 +53,10 @@ Hastane bilgi işlem birimleri için geliştirilmiş, cihaz envanterini ve cihaz
 ├── Helpers/              Enum etiketleri ve oturum yardımcıları
 ├── Migrations/           EF Core migration dosyaları
 ├── Views/                Razor arayüzleri
-└── wwwroot/              CSS, JavaScript ve istemci kütüphaneleri
+├── wwwroot/              CSS, JavaScript ve istemci kütüphaneleri
+├── tests/
+│   └── BilgiIslemEnvanterV2.Tests/  xUnit testleri (EF Core InMemory)
+└── docs/screenshots/     README ekran görüntüleri
 ```
 
 ## Teknik Detaylar
@@ -116,18 +129,22 @@ Personel hesapları Admin Paneli → Kullanıcı Yönetimi ekranından eklenir. 
 
 ## Testler
 
-Projede henüz otomatik test bulunmuyor. Derleme kontrolü için:
+`tests/BilgiIslemEnvanterV2.Tests` projesi xUnit ve EF Core InMemory sağlayıcısıyla çalışır; SQL Server gerektirmez. 14 test şunları kontrol eder:
+
+- **Cihaz kodu üretimi:** ilk kod, sıra numarasının artması, kategoriler arası bağımsızlık, pasif kategori
+- **Yetki kuralları:** admin, cihazı ekleyen personel ve başka personel için işlem kaydı ve düzenleme izinleri
+- **Durum geçişleri:** arıza ve hurdaya ayırma kayıtlarının cihaz durumunu otomatik güncellemesi, düzenleme ekranının durumu değiştirmemesi
+- **İşlem talebi akışı:** onaylanan talebin işlem kaydına dönüşmesi, karar notu olmadan reddedilememesi, aynı talebin iki kez onaylanamaması
 
 ```bash
-dotnet build
+dotnet test BilgiIslemEnvanterV2.sln
 ```
 
 ## Yol Haritası
 
-- Cihaz durumunun yalnızca işlem kayıtları üzerinden değiştirilmesi (düzenleme ekranından durum alanının kaldırılması)
 - Hurda durumundaki cihazların yeni işlem ve ana cihaz seçiminden hariç tutulması
 - Pasifleştirilen veya rolü değiştirilen kullanıcıların oturumlarının anında sonlandırılması
 - Parça değişimi için eski ve yeni parçayı tek akışta yöneten bir sihirbaz
 - Personelin listede olmayan kategoriler için kategori talebi oluşturabilmesi
-- Servis katmanı ve yetki kuralları için birim ve entegrasyon testleri
+- Gerçek SQL Server üzerinde çalışan entegrasyon testleri ve GitHub Actions ile otomatik test
 - Envanter listesinin Excel/PDF olarak dışa aktarılması

@@ -1,6 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using BilgiIslemEnvanterV2.Models.Enums;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BilgiIslemEnvanterV2.Models.ViewModels;
 
@@ -32,8 +30,9 @@ public class CihazEditViewModel : IValidatableObject
     [Display(Name = "Seri No")]
     public string? SeriNo { get; set; }
 
-    [Display(Name = "Durum")]
-    public CihazDurumu Durum { get; set; } = CihazDurumu.Aktif;
+    // Durum bu formdan değiştirilmez; durum geçmişi kaybolmasın diye
+    // yalnızca işlem kayıtları üzerinden güncellenir. Burada sadece gösterilir.
+    public string MevcutDurum { get; set; } = string.Empty;
 
     [Display(Name = "Garanti var mı?")]
     public bool GarantiVarMi { get; set; }
@@ -48,8 +47,6 @@ public class CihazEditViewModel : IValidatableObject
     public string? UstCihazBilgisi { get; set; }
 
     public bool UstCihazaBaglanabilirMi { get; set; }
-
-    public List<SelectListItem> DurumSecenekleri { get; set; } = new();
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

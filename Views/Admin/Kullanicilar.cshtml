@@ -4,12 +4,12 @@
     ViewData["Title"] = "Kullanıcı Yönetimi";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
         <h1 class="h4 mb-1">Kullanıcı Yönetimi</h1>
         <div class="text-muted small">Filtre sonucunda görünen kayıt: @Model.Kullanicilar.Count</div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="page-actions d-flex flex-wrap gap-2">
         <a asp-action="Index" class="btn btn-outline-secondary">Admin Paneline Dön</a>
         <a asp-action="KullaniciEkle" class="btn btn-primary">Yeni Kullanıcı Ekle</a>
     </div>
